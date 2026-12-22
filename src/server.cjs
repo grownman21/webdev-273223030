@@ -2,6 +2,7 @@ const http = require('node:http');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {openStore} = require('./data/store.cjs');
+const {readDemoPasswords} = require('./config/demo-seed.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
 const {createGitHubAuth} = require('./auth/github.cjs');
 const {createLoginLimiter} = require('./auth/login-limiter.cjs');
@@ -35,7 +36,7 @@ function startOAuth(auth,token='') {
   }
 }
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
-  clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN
+  clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL
 }), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient()}={}) {
   const events = createServices(store);
   return http.createServer(async(req,res)=>{
@@ -132,20 +133,23 @@ async function main() {
   if(!process.env.DATABASE_URL) {console.error('Missing DATABASE_URL. See .env.example.');process.exitCode=1;return;}
   const store=openStore();
   try {
+    const demoPasswords=readDemoPasswords(process.env);
     await store.migrate();
     if(process.argv.includes('--seed')) {
-      const accounts=await store.seed();
-      if(accounts.length) {console.log('Local demo credentials. Keep this output private.');console.table(accounts);}
+      const accounts=await store.seed(demoPasswords||undefined);
+      if(accounts.length && !demoPasswords) {console.log('Local demo credentials. Keep this output private.');console.table(accounts);}
+      else if(accounts.length) console.log('Configured demo accounts created.');
       else console.log('The database already contains accounts.');
       await store.close();
       return;
     }
+    if(demoPasswords) await store.seed(demoPasswords);
     const secure=process.env.NODE_ENV==='production'||process.env.CODESPACES==='true';
     const port=Number(process.env.PORT||3000);
     createApp(store,{secureCookies:secure}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
   } catch(error) {
     await store.close().catch(()=>{});
-    console.error('Startup failed. Check DATABASE_URL and database availability.');
+    console.error('Startup failed. Check DATABASE_URL, database availability and demo seed configuration.');
     process.exitCode=1;
   }
 }

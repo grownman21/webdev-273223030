@@ -71,14 +71,14 @@ function openStore(connectionString=process.env.DATABASE_URL,{schema='public'}={
       }
     });
   }
-  async function seed() {
+  async function seed(passwords) {
     return transaction(async tx=>{
       await tx.query('SELECT pg_advisory_xact_lock(742894, 1)');
       if((await tx.query('SELECT id FROM users LIMIT 1')).rowCount) return [];
       const club=(await tx.query('INSERT INTO clubs(name) VALUES($1) RETURNING id',['TU Computing Club'])).rows[0].id;
       const accounts=[];
-      for(const [email,role] of [['organizer@example.test',club],['marc@example.test',null],['member@example.test',null]]) {
-        const password=randomBytes(14).toString('base64url');
+      for(const [index,[email,role]] of [['organizer@example.test',club],['marc@example.test',null],['member@example.test',null]].entries()) {
+        const password=passwords?passwords[index]:randomBytes(14).toString('base64url');
         await tx.query('INSERT INTO users(email,hash,club_id) VALUES($1,$2,$3)',[email,hashPassword(password),role]);
         accounts.push({email,password});
       }
