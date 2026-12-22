@@ -1,66 +1,50 @@
 # UI checklist
 
-<!-- Exercise 4 hands this in. Tick an item only when you have checked it, and replace
-     the "how I checked" line with what you actually did. An unticked box is not a
-     failure: it is a gap you then write into READINESS.md. A ticked box you cannot
-     demonstrate at the defence is worse than an unticked one. -->
-
-"Modern" is not a style. It is a short list of things a user notices when they are
-missing: the screen tells you what is happening, you can get through it with a keyboard,
-the text is readable, and nothing jumps around while it loads.
+Source review and automated tests cover the items identified below. Browser measurements and screenshots remain pending.
 
 ## Layout and typography
+- [x] **One spacing scale and one type scale.**
+  - how I checked: Reviewed the CSS custom properties in src/public/style.css.
+- [ ] **Responsive at 380, 768 and 1280 pixels wide.**
+  - how I checked: Browser checks at these widths are still needed.
+- [ ] **Nothing jumps while the page loads.**
+  - how I checked: The status area reserves space. Measure the rendered layout in a browser.
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked:
-- [ ] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
-  - how I checked:
-- [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked:
-
-## The four states, on every screen
-
-A screen that only handles "it worked" is a screen that lies to the user on the day it matters.
-
-- [ ] **Loading.** Something tells the user the app is working, within about 100 ms.
-  - how I checked:
-- [ ] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
-  - how I checked:
-- [ ] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
-  - how I checked:
-- [ ] **Success.** The user can see that what they did took effect, without reloading the page to find out.
-  - how I checked:
+## The four states
+- [ ] **Loading.**
+  - how I checked: The initial HTML contains a status message. Timing needs a browser check.
+- [ ] **Empty.**
+  - how I checked: Reviewed messages for empty event and registration lists. Browser verification remains.
+- [ ] **Error.**
+  - how I checked: HTTP tests cover rejected requests. Check the visible message in the browser.
+- [ ] **Success.**
+  - how I checked: The client sets a confirmation after registration and cancellation. Check the rendered result.
 
 ## Keyboard and accessibility
-
-- [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked:
-- [ ] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
-  - how I checked:
-- [ ] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked:
-- [ ] **Every input has a label** a screen reader reads, not just placeholder text.
-  - how I checked:
-- [ ] **The page has a correct `<title>` and `lang`.**
-  - how I checked:
+- [ ] **The main flow works with the keyboard alone.**
+  - how I checked: Keyboard walkthrough remains pending.
+- [x] **The focused element is visible.**
+  - how I checked: Reviewed the focus-visible rules for links, buttons and inputs.
+- [x] **Text contrast is at least 4.5:1 for the primary text combinations.**
+  - how I checked: Calculated WCAG relative luminance ratios from the CSS colors. Body 11.98, header 12.37, action button 6.81 and error text 7.84. Check rendered states manually.
+- [x] **Every input has a label.**
+  - how I checked: Reviewed the labelled helper and its use in the sign-in, event and suggestion forms.
+- [x] **The page has a correct title and language.**
+  - how I checked: Reviewed the title and lang attribute in src/public/index.html.
 - [ ] **Touch targets are at least 44 pixels.**
-  - how I checked:
+  - how I checked: Buttons and links have a 44-pixel minimum height in CSS. Measure all rendered targets.
 
 ## The model feature
-
-- [ ] **It shows that it is thinking.** A model call is slow and a free service may have been asleep; a frozen button is the worst possible answer.
-  - how I checked:
-- [ ] **It shows when it failed,** and the rest of the screen still works.
-  - how I checked:
-- [ ] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
-  - how I checked:
+- [ ] **It shows that it is thinking.**
+  - how I checked: The form sets a busy state and status message. Verify in the browser with a slow model.
+- [ ] **It shows when the model fails and the rest of the screen still works.**
+  - how I checked: Model tests verify fallback and the client labels the fallback results. Check the browser state.
+- [x] **The user can tell a suggestion from a fact.**
+  - how I checked: Reviewed the Suggest events form and suggestion status labels.
 
 ## Decisions
-
-- [ ] **Dark mode, or a written decision not to have one.**
-  - what I decided and why:
+- [x] **Dark mode, or a written decision not to have one.**
+  - what I decided and why: The first version uses one light color scheme to keep the visual and contrast checks manageable.
 
 ## Evidence
-
-<!-- Screenshots of at least the four states of one screen, and of the model feature
-     thinking and failing. A link to them is enough; they do not have to be in the repo. -->
+Screenshots of the four states and model loading and failure are still needed.

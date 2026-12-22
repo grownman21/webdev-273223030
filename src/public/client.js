@@ -31,9 +31,9 @@ function labelled(form,label,name,type,value='') {
 function formWith(label,save) {
   const form=node('form',null), submit=node('button',label,{type:'submit'});
   form.onsubmit=async e=>{
-    e.preventDefault();submit.disabled=true;status('Working…');
+    e.preventDefault();submit.disabled=true;form.setAttribute('aria-busy','true');status(label==='Suggest events'?'Finding suggestions…':'Working…');
     try{await save(Object.fromEntries(new FormData(form)));}catch(err){status(err.message,true);}
-    finally{submit.disabled=false;}
+    finally{submit.disabled=false;form.setAttribute('aria-busy','false');}
   };
   return {form,submit};
 }
@@ -81,7 +81,7 @@ async function render() {
     const {form,submit}=formWith('Suggest events',async data=>{
       const result=await api('/recommendations','POST',data);
       const titles=result.ids.map(id=>rows.find(row=>row.id===id)?.title).filter(Boolean);
-      status((result.source==='default'?'Suggested from available events. ':'Suggestions: ')+titles.join(', '));
+      status((result.source==='default'?'Showing available events in date order. ':'Suggestions: ')+titles.join(', '));
     });
     labelled(form,'What interests you?','preference','text').maxLength=200;
     form.append(submit);view.append(form);
@@ -101,6 +101,6 @@ async function render() {
     else card.append(node('strong','This event is full.'));
     view.append(card);
   }
-  status(shown.length?'':path==='/mine'?'You have no upcoming registrations.':'No upcoming events.');
+  status(shown.length?'':path==='/mine'?'No upcoming registrations. Open Events to find one.':'No upcoming events yet. Check back later.');
 }
 render().catch(e=>{status(e.message,true);view.append(action('Try again',()=>location.reload()));});
