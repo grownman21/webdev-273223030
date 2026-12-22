@@ -55,6 +55,7 @@ form { max-width: 34rem; }
 label { display: block; font-weight: 600; margin: var(--space-3) 0 var(--space-1); }
 input {
   width: 100%;
+  min-height: 44px;
   padding: var(--space-2);
   font: inherit;
   border: 1px solid #6f8684;
@@ -79,7 +80,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .skip { position: absolute; left: -100rem; }
 .skip:focus { left: var(--space-4); background: var(--surface); }
 .error { color: var(--error); }
-#status { min-height: 1.5rem; }
+#status { min-height: 1.55rem; }
 @media (max-width: 480px) {
   main { margin: var(--space-5) auto; padding: 0 var(--space-4); }
   article, form { padding: var(--space-4); }

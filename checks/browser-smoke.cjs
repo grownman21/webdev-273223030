@@ -11,7 +11,9 @@ async function main() {
   let app,browser;
   try {
     const accounts=await db.store.seed();
-    app=createApp(db.store,{secureCookies:false,modelClient:async()=>{throw Error('offline');},
+    let releaseModel;
+    const modelGate=new Promise(resolve=>{releaseModel=resolve;});
+    app=createApp(db.store,{secureCookies:false,modelClient:async()=>{await modelGate;throw Error('offline');},
       draftClient:async()=>({title:'Site workshop',summary:'Build a site.',tags:['workshop']})});
     await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
     const base='http://127.0.0.1:'+app.address().port;
@@ -34,21 +36,44 @@ async function main() {
       await page.setViewportSize({width,height:900});
       const size=await page.evaluate(()=>({viewport:innerWidth,content:document.documentElement.scrollWidth}));
       assert.ok(size.content<=size.viewport,'Horizontal overflow at '+width);
+      const small=await page.locator('a,button,input').evaluateAll(elements=>elements.filter(el=>{
+        const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.x>=0&&r.height<44;
+      }).map(el=>el.textContent||el.name));
+      assert.deepEqual(small,[],'Small targets at '+width);
       await shot('events-'+width);
     }
     await page.getByLabel('What interests you?').fill('workshops');
     await page.getByRole('button',{name:'Suggest events'}).click();
+    await page.getByText('Finding suggestions…',{exact:true}).waitFor();
+    releaseModel();
     await page.getByText(/Model unavailable or response invalid/).waitFor();
     await shot('model-fallback');
 
-    let release;
+    async function keyboardActivate(label) {
+      for(let i=0;i<30;i++) {
+        const active=await page.evaluate(()=>document.activeElement?.textContent?.trim());
+        if(active===label) {await page.keyboard.press('Enter');return;}
+        await page.keyboard.press('Tab');
+      }
+      throw Error('Keyboard could not reach '+label);
+    }
+    await keyboardActivate('Sign up');
+    await page.getByText('You are registered.',{exact:true}).waitFor();
+    await keyboardActivate('Cancel my registration');
+    await page.getByText('Registration cancelled.',{exact:true}).waitFor();
+
+    let release,requested;
     const gate=new Promise(resolve=>{release=resolve;});
-    await page.route('**/api/events',async route=>{await gate;await route.continue();});
+    const request=new Promise(resolve=>{requested=resolve;});
+    await page.route('**/api/events',async route=>{requested();await gate;await route.continue();});
     await page.goto(base+'/events',{waitUntil:'domcontentloaded'});
+    await request;
     await page.getByText('Loading…').waitFor();
+    const headingBefore=await page.locator('h1').boundingBox();
     await shot('loading');
     release();
     await page.locator('article').first().waitFor();
+    assert.deepEqual(await page.locator('h1').boundingBox(),headingBefore);
     await page.unroute('**/api/events');
     await page.route('**/api/events',route=>route.fulfill({json:[]}));
     await page.reload();
