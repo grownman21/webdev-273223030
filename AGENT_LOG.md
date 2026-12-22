@@ -39,3 +39,10 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: CI passed 19 tests and the specification and MCP checks before the security review.
 - Went wrong: OAuth state storage was unbounded and multiple forms reused input IDs. Regression tests failed in CI before the fixes.
 - Changed by hand: No manual changes recorded. Live deployment and partner review remain pending.
+
+## 2026-12-22 · Browser verification
+- Goal: Verify responsive layouts and UI states with Chromium.
+- Delegated: Add a browser check, screenshots and UI evidence.
+- Checkpoints: All five CI jobs passed. The browser check exercised three widths, keyboard registration and cancellation, model fallback and organizer drafting.
+- Went wrong: The initial Playwright installation did not support the latest runner image. The browser job now uses Chrome on Ubuntu 24.04.
+- Changed by hand: No manual changes recorded.

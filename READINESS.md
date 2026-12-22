@@ -29,12 +29,12 @@ How I checked: reviewed src/server.cjs and the health and HTTP tests in test/clu
 ## 4. Four states of one screen
 Events shows a loading message, a list, a message when empty, and a readable error with retry when the request fails.
 
-How I checked: reviewed src/public/client.js. Browser throttling and offline measurements remain pending.
+How I checked: reviewed src/public/client.js. Chromium used controlled request delays and errors. Live network conditions remain unmeasured.
 
 ## 5. Request waterfall
 The HTML loads CSS and JavaScript. The browser then requests /api/me, /api/auth/options and /api/events in sequence.
 
-How I checked: traced render in src/public/client.js. Request count and finish time still require a browser Network recording.
+How I checked: traced render in src/public/client.js. Request count and finish time still require a production browser Network recording.
 
 ## 6. Security basics checked
 Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE. Password attempts are limited per account within a single process.
