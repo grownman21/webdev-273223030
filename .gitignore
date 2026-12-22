@@ -22,3 +22,4 @@ coverage/
 
 # Browser check output
 artifacts/browser/
+.neon
