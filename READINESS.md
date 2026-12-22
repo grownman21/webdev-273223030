@@ -1,42 +1,59 @@
-# Readiness
+# Readiness report: Club Events
 
-## Live URL
-No public deployment has been configured. Set course.json liveUrl after verifying the HTTPS address and /health on the chosen host.
+## 1. Live URL and how to verify it
+No live Render URL has been verified. After deployment, open the HTTPS address and request /health. Record the address in course.json only after checking it.
 
-## Environment variables
-| Variable | Purpose |
-| --- | --- |
-| PORT | HTTP port, default 3000 |
-| CLUB_DB | Persistent SQLite file path |
-| APP_ORIGIN | Public origin used in the GitHub OAuth callback |
-| GITHUB_CLIENT_ID | GitHub OAuth application ID |
-| GITHUB_CLIENT_SECRET | Private OAuth application secret |
-| OLLAMA_URL | Loopback address for the local model |
-| CLUB_EMAIL and CLUB_PASSWORD | Private credentials for the local MCP process |
+How I checked: no Render account or deployed address was available to this session. The source and CI build were inspected.
 
-## Failure handling
-The service returns conflicts for full events and refuses unauthorized changes. The model has a 2.5-second timeout and falls back to available events. HTTP errors return readable messages. How I checked: application tests and the CI run linked below.
+## 2. Environment variables
+| Name | Purpose | Source | Secret |
+| --- | --- | --- | --- |
+| PORT | HTTP port | Render or local shell | No |
+| DATABASE_URL | PostgreSQL connection | Neon Connect | Yes |
+| APP_ORIGIN | Exact public HTTPS origin | Render service URL | No |
+| GITHUB_CLIENT_ID | OAuth client identifier | GitHub OAuth app | No |
+| GITHUB_CLIENT_SECRET | OAuth exchange secret | GitHub OAuth app | Yes |
+| OLLAMA_URL | Local model endpoint | Local model configuration | No |
+| TEST_DATABASE_URL | Disposable test database | Local tests or CI service | Yes |
+| CLUB_SESSION_TOKEN | Ordinary MCP session | Signed-in user | Yes |
 
-## Screen states
-The events screen shows a loading message, a list of events, an empty-state message and readable request errors. Successful registration and cancellation show a confirmation. How I checked: reviewed src/public/client.js and the HTTP tests. Browser interaction still needs a manual check.
+How I checked: reviewed process.env references in src, mcp-server/project.cjs and the CI workflow.
 
-## Request waterfall
-The browser loads the HTML, CSS and JavaScript, then requests the current user, authentication options and events. A registration calls the HTTP handler, the shared service and the SQLite transaction. How I checked: traced src/server.cjs, src/services/events.cjs and src/data/store.cjs.
+## 3. What happens when things fail
+/health returns 503 when the database query fails. Invalid JSON returns a readable 400. Unexpected errors return a generic message. A model failure triggers the date-ordered fallback. A Render rollback and its duration remain unmeasured.
 
-## Security
-Sessions use HTTP-only, SameSite cookies and hashed tokens. Passwords use salted scrypt. Changes require JSON and reject cross-site requests. OAuth uses one-time state and verified email, with explicit linking to an existing account. How I checked: reviewed the source and ran the automated permission and OAuth tests in CI. Real GitHub OAuth credentials have not been tested.
+How I checked: reviewed src/server.cjs and the health and HTTP tests in test/club.test.cjs. Run the tests and record a real rollback after deployment.
 
-## Model in production
-The app sends a preference and available event titles and IDs to a loopback model process. No hosted model call is configured. The model has no per-request provider fee. Hardware and electricity costs depend on the machine. Invalid output, timeouts and failures trigger a deterministic fallback. How I checked: fake-client tests exercise the success and fallback paths. A real model run remains to be verified.
+## 4. Four states of one screen
+Events shows a loading message, a list, a message when empty, and a readable error with retry when the request fails.
 
-## MCP in production
-The local stdio process authenticates using the configured account and invokes the same services as HTTP. Organizer tools require an organizer account. How I checked: automated MCP handler tests cover member and organizer permissions. A real MCP client session remains to be verified.
+How I checked: reviewed src/public/client.js. Browser throttling and offline measurements remain pending.
 
-## Known gaps
-1. High risk: no public HTTPS deployment or persistent hosted volume has been verified.
-2. High risk: a real peer review and any resulting test-first fixes remain outstanding.
-3. Medium risk: live OAuth and a local model have not been exercised with real configuration.
-4. Medium risk: keyboard, screen widths and screen reader behavior need browser checks and screenshots.
+## 5. Request waterfall
+The HTML loads CSS and JavaScript. The browser then requests /api/me, /api/auth/options and /api/events in sequence.
 
-## Verification
-The application tests, coverage gate, Docker build, MCP conformance and Exercise 2 check ran in GitHub Actions. See the [CI run](https://github.com/grownman21/webdev-273223030/actions/runs/51023708234). Run npm test, npm run coverage and node checks/ex3.mjs again after changes.
+How I checked: traced render in src/public/client.js. Request count and finish time still require a browser Network recording.
+
+## 6. Security basics checked
+Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE.
+
+How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs and src/services/events.cjs. The course secret scan runs in CI. A manual full-history search and live HTTPS checks remain pending.
+
+## 7. Known gaps, ranked by risk
+1. High: Render and Neon deployment and redeploy persistence are unverified.
+2. High: no classmate review or test-first fixes have been completed.
+3. Medium: real GitHub OAuth and local model execution remain unverified.
+4. Medium: browser widths, keyboard flow, screenshots and waterfall timings need measurement.
+5. Medium: no rate limiting is configured for password sign-in.
+
+How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
+
+## 8. Model feature
+The preference and available event titles and IDs are sent to the loopback model process. Names, emails and registrations are excluded. Local inference has no hosted per-request fee. Hardware and electricity costs vary. The app validates IDs and falls back on timeouts or invalid responses.
+
+How I checked: reviewed src/model/ollama.cjs and fake-client tests in test/integrations.test.cjs. Real model latency and machine costs remain unmeasured.
+
+## 9. MCP
+The project MCP process uses an ordinary session token and calls the same event services as HTTP. Organizer access is checked in the service.
+
+How I checked: reviewed mcp-server/project.cjs and the MCP tests in test/integrations.test.cjs. A real client session remains to be demonstrated.

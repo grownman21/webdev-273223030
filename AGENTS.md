@@ -11,15 +11,15 @@ See `SPEC.md` for goals, non-goals and acceptance criteria.
 
 ## Commands
 <!-- How to install, run, test. Keep these exact and working. -->
-- Install: Node.js 22.13 or newer; npm install
-- Run: npm run seed, then npm start
+- Install: Node.js 22.13 or newer; npm install. Configure DATABASE_URL for the app and TEST_DATABASE_URL for a disposable test database.
+- Run: npm run migrate, then npm start. Optional demo seed: npm run seed.
 - Test: npm test
 - Coverage: npm run coverage
-- MCP server: npm run mcp:project (local account configuration required)
+- MCP server: npm run mcp:project (CLUB_SESSION_TOKEN required)
 
 ## Conventions
 
-Application code lives in src. Services enforce rules, data access owns SQL, and HTTP and MCP share services. Tests live in test.
+Application code lives in src. Services enforce rules, data access owns PostgreSQL queries, and HTTP and MCP share services. Tests live in test.
 
 <!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
 

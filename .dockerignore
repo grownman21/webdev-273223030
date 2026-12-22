@@ -6,3 +6,7 @@ node_modules
 coverage
 *.sqlite*
 *.db
+test
+docs
+.github
+.devcontainer

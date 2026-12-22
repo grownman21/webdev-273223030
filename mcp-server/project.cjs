@@ -1,7 +1,5 @@
 // Club Events MCP server. All actions use the same services as the HTTP API.
 const readline = require('node:readline');
-const {join} = require('node:path');
-const {homedir} = require('node:os');
 const {openStore} = require('../src/data/store.cjs');
 const {createServices} = require('../src/services/events.cjs');
 
@@ -21,7 +19,7 @@ function createHandler(store, token) {
   const error=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}});
   const result=(id,value)=>({jsonrpc:'2.0',id,result:value});
   const toolResult=(id,value,isError=false)=>result(id,{content:[{type:'text',text:typeof value==='string'?value:JSON.stringify(value)}],isError});
-  return msg=>{
+  return async msg=>{
     if(!msg || msg.jsonrpc!=='2.0' || typeof msg.method!=='string') return error(msg?.id??null,-32600,'Invalid request');
     const {id,method,params={}}=msg;
     if(id===undefined) return null;
@@ -32,32 +30,34 @@ function createHandler(store, token) {
     const {name,arguments:args={}}=params;
     if(!tools.some(t=>t.name===name)) return error(id,-32602,'Unknown tool');
     try {
-      const user=token?store.user(token):null;
-      if(name==='list_events') return toolResult(id,service.list(user));
-      if(name==='create_event') return toolResult(id,{id:service.save(user,args)});
+      const user=token?await store.user(token):null;
+      if(name==='list_events') return toolResult(id,await service.list(user));
+      if(name==='create_event') return toolResult(id,{id:await service.save(user,args)});
       const value=name==='register_event'?args.eventId:args.registrationId;
       if(!Number.isSafeInteger(value)||value<1) return toolResult(id,'A positive record number is required.',true);
-      if(name==='register_event') return toolResult(id,{id:service.register(user,value)});
-      service.cancel(user,value);
+      if(name==='register_event') return toolResult(id,{id:await service.register(user,value)});
+      await service.cancel(user,value);
       return toolResult(id,{ok:true});
     } catch(e) {return toolResult(id,e.status?e.message:'Request could not be completed.',true);}
   };
 }
 async function main() {
-  const filename=process.env.CLUB_DB||join(homedir(),'.local','share','tu-club-events','events.sqlite');
-  const store=openStore(filename);
-  if(!process.env.CLUB_EMAIL||!process.env.CLUB_PASSWORD) throw Error('Set CLUB_EMAIL and CLUB_PASSWORD for a local account.');
-  const token=await store.login(process.env.CLUB_EMAIL,process.env.CLUB_PASSWORD);
-  if(!token) throw Error('Invalid local account credentials.');
+  const token=process.env.CLUB_SESSION_TOKEN;
+  if(!token) throw Error('A local session token is required.');
+  const store=openStore();
+  if(!await store.user(token)) {await store.close();throw Error('Session is invalid.');}
   const handle=createHandler(store,token);
   const lines=readline.createInterface({input:process.stdin});
+  let pending=Promise.resolve();
   lines.on('line',line=>{
-    let reply;
-    try{reply=handle(JSON.parse(line));}
-    catch{reply={jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}};}
-    if(reply) process.stdout.write(JSON.stringify(reply)+'\n');
+    pending=pending.then(async()=>{
+      let reply;
+      try{reply=await handle(JSON.parse(line));}
+      catch{reply={jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}};}
+      if(reply) process.stdout.write(JSON.stringify(reply)+'\n');
+    });
   });
-  lines.on('close',()=>store.close());
+  lines.on('close',()=>{pending.finally(()=>store.close());});
 }
-if(require.main===module) main().catch(()=>{console.error('Club Events MCP could not start. Check database and local account configuration.');process.exitCode=1;});
+if(require.main===module) main().catch(()=>{console.error('Club Events MCP could not start. Check database and session configuration.');process.exitCode=1;});
 module.exports={createHandler};

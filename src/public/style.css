@@ -7,6 +7,8 @@
   --error: #8f241e;
   --focus: #c96512;
   --border: #becdca;
+  --radius-card: .65rem;
+  --radius-control: .4rem;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -45,7 +47,7 @@ article, form {
   padding: var(--space-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: .65rem;
+  border-radius: var(--radius-card);
   margin: var(--space-4) 0;
 }
 article p { margin: var(--space-2) 0; }
@@ -56,13 +58,13 @@ input {
   padding: var(--space-2);
   font: inherit;
   border: 1px solid #6f8684;
-  border-radius: .3rem;
+  border-radius: var(--radius-control);
 }
 button {
   background: var(--action);
   color: var(--surface);
   border: 0;
-  border-radius: .4rem;
+  border-radius: var(--radius-control);
   min-height: 44px;
   font: inherit;
   padding: var(--space-2) var(--space-4);

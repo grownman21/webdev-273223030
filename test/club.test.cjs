@@ -1,30 +1,38 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {mkdtempSync,rmSync}=require('node:fs');
-const {tmpdir}=require('node:os');
-const {join}=require('node:path');
 const {openStore}=require('../src/data/store.cjs');
+const {createTestStore}=require('./db.cjs');
 const {createApp}=require('../src/server.cjs');
 const {createServices}=require('../src/services/events.cjs');
-test('AC-8 a committed registration survives reopening the database',()=>{
-  const directory=mkdtempSync(join(tmpdir(),'club-test-')), filename=join(directory,'db.sqlite');
-  let store=openStore(filename);
-  try{
-    store.seed();
-    const user={id:2};
-    const service=createServices(store);
-    const event=service.list(user)[0];
-    const id=service.register(user,event.id);
-    store.close();store=openStore(filename);
-    assert.equal(createServices(store).list(user)[0].registration,id);
-    assert.deepEqual(store.seed(),[]);
-  }finally{store.close();rmSync(directory,{recursive:true,force:true});}
+
+test('AC-8 a committed registration survives reopening the database',async()=>{
+  const db=await createTestStore(), store=db.store;
+  let reopened;
+  try {
+    await store.seed();
+    const user={id:2}, service=createServices(store);
+    const event=(await service.list(user))[0];
+    const id=await service.register(user,event.id);
+    reopened=openStore(process.env.TEST_DATABASE_URL,{schema:db.schema});
+    assert.equal((await createServices(reopened).list(user))[0].registration,id);
+    assert.deepEqual(await reopened.seed(),[]);
+  } finally {if(reopened) await reopened.close();await db.close();}
 });
-test('AC-9 member workflow and organizer authorization across HTTP',async t=>{
-  const store=openStore(':memory:');
-  const accounts=store.seed(), app=createApp(store,{secureCookies:false});
+
+test('Database health and invalid requests return safe responses',async t=>{
+  const app=createApp({ping:async()=>{throw Error('offline');}},{secureCookies:false});
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
-  t.after(async()=>{await new Promise(resolve=>app.close(resolve));store.close();});
+  t.after(()=>new Promise(resolve=>app.close(resolve)));
+  const response=await fetch('http://127.0.0.1:'+app.address().port+'/health');
+  assert.equal(response.status,503);
+  assert.deepEqual(await response.json(),{status:'error',db:'down'});
+});
+
+test('AC-9 member workflow and organizer authorization across HTTP',async t=>{
+  const db=await createTestStore(), store=db.store;
+  const accounts=await store.seed(), app=createApp(store,{secureCookies:false});
+  await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
+  t.after(async()=>{await new Promise(resolve=>app.close(resolve));await db.close();});
   const base='http://127.0.0.1:'+app.address().port;
   const call=(path,method='GET',cookie='',body)=>fetch(base+path,{
     method,redirect:'manual',headers:{cookie,'content-type':'application/json'},
@@ -38,6 +46,10 @@ test('AC-9 member workflow and organizer authorization across HTTP',async t=>{
   assert.equal((await call('/api/events')).status,401);
   assert.equal((await call('/api/login','POST','',{email:'unknown',password:'incorrect'})).status,401);
   const [org,a,b]=await Promise.all(accounts.map(signIn));
+  const health=await call('/health');
+  assert.deepEqual(await health.json(),{status:'ok',db:'ok'});
+  const malformed=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json'},body:'{not json'});
+  assert.equal(malformed.status,400);
   const events=await (await call('/api/events','GET',a)).json();
   assert.equal(events.length,3); assert.equal(events[0].free,1);
   const endpoint='/api/events/'+events[0].id+'/register';

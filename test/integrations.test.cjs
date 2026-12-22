@@ -1,28 +1,28 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {openStore}=require('../src/data/store.cjs');
+const {createTestStore}=require('./db.cjs');
 const {createGitHubAuth}=require('../src/auth/github.cjs');
 const {createModelClient,recommend}=require('../src/model/ollama.cjs');
 const {createHandler}=require('../mcp-server/project.cjs');
 const {createApp}=require('../src/server.cjs');
 
 test('AC-6 GitHub identities link explicitly and cannot take over an existing email',async()=>{
-  const store=openStore(':memory:');
+  const db=await createTestStore(), store=db.store;
   try {
-    const accounts=store.seed();
+    const accounts=await store.seed();
     const session=await store.login(accounts[1].email,accounts[1].password);
-    const user=store.user(session);
+    const user=await store.user(session);
     assert.equal(await store.login(accounts[1].email,'wrong'),null);
     const identity={id:'123',email:accounts[1].email};
-    assert.ok(store.githubAccount(identity).error);
-    assert.equal(store.githubAccount(identity,user).id,user.id);
-    assert.equal(store.githubAccount(identity).id,user.id);
-    const other=store.user(await store.login(accounts[2].email,accounts[2].password));
-    assert.ok(store.githubAccount(identity,other).error);
-    assert.ok(store.githubAccount({id:'124',email:'new@example.test'},user).error);
-    const created=store.githubAccount({id:'125',email:'new@example.test'});
-    assert.equal(store.user(store.issueSession(created.id)).email,'new@example.test');
-  } finally {store.close();}
+    assert.ok((await store.githubAccount(identity)).error);
+    assert.equal((await store.githubAccount(identity,user)).id,user.id);
+    assert.equal((await store.githubAccount(identity)).id,user.id);
+    const other=await store.user(await store.login(accounts[2].email,accounts[2].password));
+    assert.ok((await store.githubAccount(identity,other)).error);
+    assert.ok((await store.githubAccount({id:'124',email:'new@example.test'},user)).error);
+    const created=await store.githubAccount({id:'125',email:'new@example.test'});
+    assert.equal((await store.user(await store.issueSession(created.id))).email,'new@example.test');
+  } finally {await db.close();}
 });
 
 test('GitHub OAuth validates state, expiry and verified email using a fake provider',async()=>{
@@ -31,6 +31,9 @@ test('GitHub OAuth validates state, expiry and verified email using a fake provi
     url.endsWith('/emails')?[{primary:true,verified:true,email:'A@example.test'}]:{id:42}});
   const auth=createGitHubAuth({clientId:'id',clientSecret:'secret',origin:'http://localhost:3000',fetcher:fakeFetch,clock:()=>time});
   const first=auth.start('session');
+  const authUrl=new URL(first.url);
+  assert.equal(authUrl.searchParams.get('code_challenge_method'),'S256');
+  assert.equal(authUrl.searchParams.get('code_challenge').length,43);
   await assert.rejects(auth.finish(first.state,'bad','code'));
   assert.deepEqual(await auth.finish(first.state,first.state,'code'),{identity:{id:'42',email:'a@example.test'},linkToken:'session'});
   await assert.rejects(auth.finish(first.state,first.state,'code'));
@@ -62,42 +65,42 @@ test('AC-7 suggestions validate model ids and fall back when unavailable',async(
 });
 
 test('MCP enforces the same member and organizer rules as HTTP',async()=>{
-  const store=openStore(':memory:');
+  const db=await createTestStore(),store=db.store;
   try {
-    const accounts=store.seed();
+    const accounts=await store.seed();
     const token=await store.login(accounts[1].email,accounts[1].password);
     const handle=createHandler(store,token);
     let id=0;
     const call=(method,params={})=>handle({jsonrpc:'2.0',id:++id,method,params});
-    const tool=(name,args)=>call('tools/call',{name,arguments:args}).result;
-    assert.ok(call('initialize',{protocolVersion:'2024-11-05'}).result.capabilities.tools);
-    assert.equal(call('tools/list').result.tools.length,4);
-    assert.equal(handle({jsonrpc:'2.0',method:'notifications/initialized'}),null);
-    assert.equal(handle(null).error.code,-32600);
-    assert.equal(call('missing').error.code,-32601);
-    assert.equal(tool('register_event',{eventId:0}).isError,true);
-    assert.equal(call('tools/call',{name:'missing'}).error.code,-32602);
-    const events=JSON.parse(tool('list_events').content[0].text);
-    const reg=JSON.parse(tool('register_event',{eventId:events[0].id}).content[0].text);
-    assert.equal(tool('cancel_registration',{registrationId:reg.id}).isError,false);
-    assert.equal(tool('create_event',{}).isError,true);
+    const tool=async(name,args)=>(await call('tools/call',{name,arguments:args})).result;
+    assert.ok((await call('initialize',{protocolVersion:'2024-11-05'})).result.capabilities.tools);
+    assert.equal((await call('tools/list')).result.tools.length,4);
+    assert.equal(await handle({jsonrpc:'2.0',method:'notifications/initialized'}),null);
+    assert.equal((await handle(null)).error.code,-32600);
+    assert.equal((await call('missing')).error.code,-32601);
+    assert.equal((await tool('register_event',{eventId:0})).isError,true);
+    assert.equal((await call('tools/call',{name:'missing'})).error.code,-32602);
+    const events=JSON.parse((await tool('list_events')).content[0].text);
+    const reg=JSON.parse((await tool('register_event',{eventId:events[0].id})).content[0].text);
+    assert.equal((await tool('cancel_registration',{registrationId:reg.id})).isError,false);
+    assert.equal((await tool('create_event',{})).isError,true);
     const anonymous=createHandler(store,'');
-    assert.equal(anonymous({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'list_events'}}).result.isError,true);
+    assert.equal((await anonymous({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'list_events'}})).result.isError,true);
     const org=await store.login(accounts[0].email,accounts[0].password);
-    const created=createHandler(store,org)({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'create_event',
+    const created=await createHandler(store,org)({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'create_event',
       arguments:{title:'Demo',venue:'Lab',starts_at:new Date(Date.now()+3600000).toISOString(),capacity:4}}});
     assert.equal(created.result.isError,false);
-  } finally {store.close();}
+  } finally {await db.close();}
 });
 
 test('HTTP options and recommendation validation use injected clients',async t=>{
-  const store=openStore(':memory:');const accounts=store.seed();
+  const db=await createTestStore(),store=db.store,accounts=await store.seed();
   const auth=createGitHubAuth({clientId:'id',clientSecret:'secret',origin:'http://localhost',
     fetcher:async url=>({ok:true,json:async()=>url.includes('access_token')?{access_token:'test'}:
       url.endsWith('/emails')?[{primary:true,verified:true,email:'new@example.test'}]:{id:88}})});
   const app=createApp(store,{secureCookies:false,auth,modelClient:async()=>[1]});
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
-  t.after(async()=>{await new Promise(resolve=>app.close(resolve));store.close();});
+  t.after(async()=>{await new Promise(resolve=>app.close(resolve));await db.close();});
   const base='http://127.0.0.1:'+app.address().port;
   const call=(path,method='GET',cookie='',body)=>fetch(base+path,{method,redirect:'manual',
     headers:{cookie,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});

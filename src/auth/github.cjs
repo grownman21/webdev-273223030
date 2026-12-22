@@ -1,4 +1,4 @@
-const {randomBytes} = require('node:crypto');
+const {randomBytes,createHash} = require('node:crypto');
 
 function createGitHubAuth({clientId, clientSecret, origin, fetcher=fetch, clock=Date.now}={}) {
   const pending = new Map();
@@ -7,10 +7,12 @@ function createGitHubAuth({clientId, clientSecret, origin, fetcher=fetch, clock=
     if (!enabled) throw Error('GitHub sign-in is not configured.');
     for (const [key,value] of pending) if (value.expires <= clock()) pending.delete(key);
     const state = randomBytes(32).toString('base64url');
-    pending.set(state,{expires:clock()+600000,linkToken});
+    const verifier=randomBytes(32).toString('base64url');
+    const challenge=createHash('sha256').update(verifier).digest('base64url');
+    pending.set(state,{expires:clock()+600000,linkToken,verifier});
     const url = new URL('https://github.com/login/oauth/authorize');
     url.search = new URLSearchParams({client_id:clientId,redirect_uri:origin+'/auth/github/callback',
-      scope:'read:user user:email',state}).toString();
+      scope:'read:user user:email',state,code_challenge:challenge,code_challenge_method:'S256'}).toString();
     return {state,url:url.toString()};
   }
   async function finish(state, cookieState, code) {
@@ -20,7 +22,7 @@ function createGitHubAuth({clientId, clientSecret, origin, fetcher=fetch, clock=
     if (!entry || entry.expires <= clock()) throw Error('Sign-in expired.');
     const response = await fetcher('https://github.com/login/oauth/access_token',{
       method:'POST',headers:{Accept:'application/json','Content-Type':'application/json'},
-      body:JSON.stringify({client_id:clientId,client_secret:clientSecret,code,redirect_uri:origin+'/auth/github/callback'}),
+      body:JSON.stringify({client_id:clientId,client_secret:clientSecret,code,code_verifier:entry.verifier,redirect_uri:origin+'/auth/github/callback'}),
       signal:AbortSignal.timeout(8000)
     });
     if (!response.ok) throw Error('GitHub sign-in failed.');

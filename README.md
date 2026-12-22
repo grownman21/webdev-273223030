@@ -1,6 +1,6 @@
 # Club Events project
 
-The Club Events implementation and demonstration instructions are in [docs/CLUB_EVENTS.md](docs/CLUB_EVENTS.md). Run `npm test` for the application tests and `npm run coverage` for the coverage gates.
+See [the deployment guide](docs/DEPLOYMENT.md), [local setup](docs/CLUB_EVENTS.md) and [the demonstration guide](docs/DEMO.md). PostgreSQL is required. Tests use a separate disposable database.
 
 # Web Development course · your workspace
 

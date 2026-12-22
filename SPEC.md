@@ -14,11 +14,13 @@ Club events
 - Public editing of club events.
 
 ## Constraints
-- Store users, events and registrations in SQLite with foreign keys and unique registrations.
+- Store users, events and registrations in PostgreSQL with foreign keys and unique registrations.
 - Enforce capacity and ownership inside transactions shared by HTTP and MCP.
 - Support keyboard navigation and narrow screens.
 
 ## The model feature
+- Reason for the local model: preferences stay on the application machine and no external inference credentials are needed.
+- Data flow: the preference and available event titles and IDs go to the loopback model process. Names, emails and registrations are excluded.
 - Model: local Ollama with llama3.2.
 - Input: a member's preference and titles and IDs of available events.
 - Output: up to three validated event IDs.
@@ -26,8 +28,8 @@ Club events
 
 ## Auth
 - Local: email and password with salted scrypt hashes and expiring HTTP-only sessions.
-- Provider: GitHub OAuth with a verified primary email and one-time state.
-- Linking: sign in locally and explicitly link GitHub when the email already belongs to an account. New verified GitHub identities create member accounts.
+- Provider: GitHub OAuth with a verified primary email, one-time state and PKCE.
+- Linking: Sign in locally and explicitly link GitHub when the verified email matches the local account. New verified GitHub identities create member accounts.
 
 ## MCP tools
 | Tool | What it does | Who may call it |
@@ -44,12 +46,20 @@ HTML, CSS and browser JavaScript provide sign-in, upcoming events, my registrati
 - The browser sends a registration request to src/server.cjs.
 - The HTTP handler calls register in src/services/events.cjs.
 - The service checks capacity and ownership through src/data/store.cjs.
-- SQLite stores the registration using the schema in src/data/migrations/001-initial.sql.
+- PostgreSQL stores the registration using the schema in src/data/migrations/002-postgres-initial.sql.
 - The project MCP server in mcp-server/project.cjs calls the same services.
 - The HTTP server currently also handles request parsing and routing in one file. Splitting routes would be useful as the application grows.
 
 ### First slice
 Sign in, show available events, and enforce capacity when registering.
+
+### Screen rendering
+| Screen | Rendered | Reason | While waiting |
+| --- | --- | --- | --- |
+| Sign in | Browser | The form is available immediately and submits through the API. | The initial status is replaced by the form. |
+| Events | Browser | Registration updates the list without a full navigation. | A loading status appears before the events request completes. |
+| My registrations | Browser | Cancellation updates the list in place. | A loading status appears before the events request completes. |
+| Organize | Browser | Editing and creating reuse the event form. | A loading status appears before the events request completes. |
 
 ## Acceptance criteria
 - [AC-1] A signed-in member can list upcoming events.
@@ -70,4 +80,4 @@ Sign in, show available events, and enforce capacity when registering.
 | AC-8 and AC-9 | test/club.test.cjs |
 
 ## Spec vs result
-The first implementation covered password sign-in and registration. The current draft adds explicit GitHub linking, local model suggestions and a project MCP server. Deployment and a real peer review still need verification.
+The first implementation covered password sign-in and registration. The implementation now uses PostgreSQL, explicit verified-email GitHub linking, local model suggestions and a project MCP server. Render deployment, browser measurements and a real peer review remain unverified.

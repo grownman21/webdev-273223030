@@ -1,18 +1,18 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {openStore}=require('../src/data/store.cjs');
+const {createTestStore}=require('./db.cjs');
 const {createApp}=require('../src/server.cjs');
 const {createGitHubAuth}=require('../src/auth/github.cjs');
 
 test('GitHub linking preserves the local account and rejects cross-site changes',async t=>{
-  const store=openStore(':memory:');
-  const accounts=store.seed();
+  const db=await createTestStore(),store=db.store;
+  const accounts=await store.seed();
   const auth=createGitHubAuth({clientId:'test',clientSecret:'test',origin:'http://localhost',
     fetcher:async url=>({ok:true,json:async()=>url.includes('access_token')?{access_token:'test'}:
       url.endsWith('/emails')?[{primary:true,verified:true,email:accounts[1].email}]:{id:777}})});
   const app=createApp(store,{secureCookies:false,auth});
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
-  t.after(async()=>{await new Promise(resolve=>app.close(resolve));store.close();});
+  t.after(async()=>{await new Promise(resolve=>app.close(resolve));await db.close();});
   const base='http://127.0.0.1:'+app.address().port;
   const call=(path,{method='GET',cookie='',body,headers={}}={})=>fetch(base+path,{
     method,redirect:'manual',headers:{cookie,'content-type':'application/json',...headers},

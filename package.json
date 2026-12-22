@@ -7,11 +7,12 @@
   },
   "scripts": {
     "test": "node --test test/*.test.cjs",
-    "start": "node src/server.cjs",
-    "seed": "node src/server.cjs --seed",
+    "start": "node --env-file-if-exists=.env src/server.cjs",
+    "seed": "node --env-file-if-exists=.env src/server.cjs --seed",
     "mcp": "node mcp-server/server.js",
-    "mcp:project": "node mcp-server/project.cjs",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs"
+    "mcp:project": "node --env-file-if-exists=.env mcp-server/project.cjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs",
+    "migrate": "node --env-file-if-exists=.env src/migrate.cjs"
   },
   "repository": {
     "type": "git",
@@ -23,5 +24,11 @@
   "bugs": {
     "url": "https://github.com/grownman21/webdev-273223030/issues"
   },
-  "homepage": "https://github.com/grownman21/webdev-273223030#readme"
+  "homepage": "https://github.com/grownman21/webdev-273223030#readme",
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
 }
