@@ -1,3 +1,7 @@
+# Club Events project
+
+The Club Events implementation and demonstration instructions are in [docs/CLUB_EVENTS.md](docs/CLUB_EVENTS.md). Run `npm test` for the application tests and `npm run coverage` for the coverage gates.
+
 # Web Development course · your workspace
 
 This repository is your workspace for the whole course: Exercise 1 in `mcp-server/`, and your project (Exercises 2–5) in the rest of it. Everything runs in your browser through GitHub Codespaces, so nothing needs to be installed on your laptop.

@@ -1,61 +1,73 @@
-# <Project name>
-
-<!-- Exercise 2. Write the non-goals first. Every acceptance criterion must be checkable in under a minute.
-     Keep these headings exactly as they are: the self-checks look for them by name.
-     The full target is on the course site under Resources → The course project. -->
+# Club Events Management System
 
 ## Project option
-<!-- One line: lab booking, study groups, club events, or the own project the lecturer approved. -->
+Club events
 
 ## Goals
+- Members can browse upcoming club events and reserve available places.
+- Organizers can publish and update events for their own club.
+- Members can manage their own registrations and receive event suggestions.
 
 ## Non-goals
+- Payment processing and ticket sales.
+- Automatic attendance tracking at the venue.
+- Public editing of club events.
 
 ## Constraints
+- Store users, events and registrations in SQLite with foreign keys and unique registrations.
+- Enforce capacity and ownership inside transactions shared by HTTP and MCP.
+- Support keyboard navigation and narrow screens.
 
 ## The model feature
-<!-- Which model, which modality, and what it does for a user.
-     Name three things or the check fails: the input it receives, the output it produces,
-     and what happens when the model is slow, rate-limited or wrong. -->
-- Model:
-- Input:
-- Output:
-- When it fails:
+- Model: locally hosted Ollama with llama3.2.
+- Input: a member's preference and titles and IDs of available events.
+- Output: up to three validated event IDs.
+- When it fails: a 2.5-second timeout, invalid response or unavailable model triggers a deterministic fallback using available events.
 
 ## Auth
-<!-- Local sign-in plus at least one provider. Say how an account signing in both ways stays one account. -->
-- Local:
-- Provider:
-- Linking:
+- Local: email and password with salted scrypt hashes and expiring HTTP-only sessions.
+- Provider: GitHub OAuth with a verified primary email and one-time state.
+- Linking: sign in locally and explicitly link GitHub when the email already belongs to an account. New verified GitHub identities create member accounts.
 
 ## MCP tools
-<!-- At least three tools your own MCP server exposes over this project's data.
-     Each tool calls the same service functions the HTTP API calls, so the same rules apply.
-     A description shorter than 20 characters is not a description. -->
 | Tool | What it does | Who may call it |
 | --- | --- | --- |
-|  |  |  |
+| list_events | Lists upcoming events and the caller's registrations. | Signed-in members |
+| register_event | Registers the caller when a place remains. | Signed-in members |
+| cancel_registration | Cancels a registration owned by the caller. | Registration owner |
+| create_event | Creates an event for the caller's club. | Club organizers |
 
 ## UI
-<!-- Stack, and the three or more screens. The graded checklist lives in docs/UI.md. -->
+HTML, CSS and browser JavaScript provide sign-in, upcoming events, my registrations and organizer screens.
 
 ## Architecture
-<!-- Exercise 3. One request traced through every layer, naming the file for each one,
-     plus one place where your own code does not match this layering. -->
+- The browser sends a registration request to src/server.cjs.
+- The HTTP handler calls register in src/services/events.cjs.
+- The service checks capacity and ownership through src/data/store.cjs.
+- SQLite stores the registration using the schema in src/data/migrations/001-initial.sql.
+- The project MCP server in mcp-server/project.cjs calls the same services.
+- The HTTP server currently also handles request parsing and routing in one file. Splitting routes would be useful as the application grows.
 
 ## Acceptance criteria
-<!-- Every criterion carries an id. A test proves it by naming that id in its title, for example
-     test('AC-3 a booking that overlaps another is refused with 409', ...).
-     Say who acts, what they see, and what must be true in the database. -->
-- [AC-1] <example> A member who signs up for an event with no free places sees "This event is full", and no new row appears in `registrations`.
+- [AC-1] A signed-in member can list upcoming events.
+- [AC-2] A member cannot register for a missing, started, duplicate or full event.
+- [AC-3] Only the owner can cancel an existing registration.
+- [AC-4] An organizer can create and edit events for their own club.
+- [AC-5] Invalid event fields are rejected before saving.
+- [AC-6] A verified GitHub identity can link to an existing account without taking over another account.
+- [AC-7] Event suggestions use validated model IDs or a deterministic fallback.
+- [AC-8] A committed registration remains present after reopening the database.
+- [AC-9] HTTP requests enforce member and organizer permissions.
 
-### Slice 1: sign-in and <list screen>
+### Slice 1: sign-in and event list
+Sign in, show available events, and enforce capacity when registering.
 
 ## Traceability
-<!-- Filled in from Exercise 3 onward: each AC id, and the test that names it. -->
 | Criterion | Test |
 | --- | --- |
-| AC-1 |  |
+| AC-1 to AC-5 | test/services.test.cjs |
+| AC-6 and AC-7 | test/integrations.test.cjs |
+| AC-8 and AC-9 | test/club.test.cjs |
 
 ## Spec vs result
-<!-- After the agent builds the slice: which criteria passed, which it missed or reinterpreted, and what you changed in this spec because of it. -->
+The first implementation covered password sign-in and registration. The current draft adds explicit GitHub linking, local model suggestions and a project MCP server. Deployment and a real peer review still need verification.

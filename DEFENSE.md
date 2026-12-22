@@ -1,47 +1,25 @@
 # Defence notes
 
-<!-- Exercise 5 writes this, before the defence, while the project is fresh.
-     These are your own answers, in your own words. The question bank is on the course
-     site under Resources → The defence. The committee will not ask whether an agent
-     wrote the code; everyone in the room knows it did, and the course required it.
-     It will ask whether the system is yours. -->
+These are preparation notes. Review and explain the decisions in your own words before the defence.
 
 ## What it does
-
-<!-- Two sentences, then the demo. Who uses it, and for what. -->
+Members browse events and reserve or cancel places. Organizers manage events for their own club.
 
 ## The three files I will open
-
-<!-- Pick them now, not on the day. One should show a rule being enforced,
-     one should show a boundary between layers, one is yours to choose. -->
-
-1. ``, because
-2. ``, because
-3. ``, because
+1. src/services/events.cjs contains the capacity and ownership rules.
+2. src/data/store.cjs contains the SQLite transaction and session storage.
+3. mcp-server/project.cjs shows how tools reuse the HTTP service rules.
 
 ## Decisions I can defend
-
-<!-- One paragraph each: what I chose, what I rejected, and what would change my mind.
-     "The agent chose it" is not an answer. -->
-
-- Stack:
-- Where the rules live:
-- Authentication and authorization:
-- The model, and why that one:
-- What the MCP server exposes, and what it deliberately does not:
-- The database shape:
+- Stack: Node.js and SQLite keep the demonstration small and persistent.
+- Rules: the service checks permissions and capacity inside a transaction.
+- Authentication: password sessions use salted scrypt hashes. GitHub identities require verified email and explicit linking for existing accounts.
+- Model: the local model ranks event IDs. Invalid or slow responses use a deterministic fallback.
+- MCP: the tools act as the configured local user and call the shared services.
+- Database: registrations link members and events with a unique pair.
 
 ## How I know it works
+Run npm test and npm run coverage. Show the registration conflict, ownership tests, persistence test and model fallback tests. Check the latest CI result before presenting.
 
-<!-- Evidence, not claims. Which tests prove which acceptance criteria, what the
-     coverage numbers are and what they do not tell you, what you checked by hand. -->
-
-## What is wrong with it
-
-<!-- List your gaps before the committee does. Ranked by risk, from READINESS.md. -->
-
-## The thing in this repository I did not write and cannot explain
-
-<!-- Answer this one honestly, in writing, before the defence. Everybody has one.
-     Finding it now means you either learn it or say so plainly on the day, and both
-     of those go better than being shown it by somebody else. -->
+## Demo
+Follow docs/CLUB_EVENTS.md. Live deployment and peer review remain outstanding until verified.

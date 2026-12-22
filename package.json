@@ -1,14 +1,17 @@
 {
   "name": "webdev-273223030",
   "version": "1.0.0",
-  "description": "This repository is your workspace for the whole course: Exercise 1 in `mcp-server/`, and your project (Exercises 2–5) in the rest of it. Everything runs in your browser through GitHub Codespaces, so nothing needs to be installed on your laptop.",
-  "main": "index.js",
+  "description": "Club Events Management System and web development course exercises",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "mcp": "node mcp-server/server.js"
+    "test": "node --test test/*.test.cjs",
+    "start": "node src/server.cjs",
+    "seed": "node src/server.cjs --seed",
+    "mcp": "node mcp-server/server.js",
+    "mcp:project": "node mcp-server/project.cjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs"
   },
   "repository": {
     "type": "git",
