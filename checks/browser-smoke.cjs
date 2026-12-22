@@ -29,6 +29,7 @@ async function main() {
     await page.locator('article').first().waitFor();
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement?.textContent?.trim()),'Skip to content');
+    await page.evaluate(()=>document.activeElement?.blur());
     for(const width of [380,768,1280]) {
       await page.setViewportSize({width,height:900});
       const size=await page.evaluate(()=>({viewport:innerWidth,content:document.documentElement.scrollWidth}));
