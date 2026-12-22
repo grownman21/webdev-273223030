@@ -81,7 +81,7 @@ async function render() {
     const {form,submit}=formWith('Suggest events',async data=>{
       const result=await api('/recommendations','POST',data);
       const titles=result.ids.map(id=>rows.find(row=>row.id===id)?.title).filter(Boolean);
-      status((result.source==='default'?'Showing available events in date order. ':'Suggestions: ')+titles.join(', '));
+      status(!titles.length?'No available events to suggest.':(result.source==='default'?'Model unavailable or response invalid. Showing available events in date order. ':'Suggestions: ')+titles.join(', '));
     });
     labelled(form,'What interests you?','preference','text').maxLength=200;
     form.append(submit);view.append(form);

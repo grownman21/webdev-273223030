@@ -4,6 +4,7 @@ const {join} = require('node:path');
 const {openStore} = require('./data/store.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
 const {createGitHubAuth} = require('./auth/github.cjs');
+const {createLoginLimiter} = require('./auth/login-limiter.cjs');
 const {createModelClient,recommend} = require('./model/ollama.cjs');
 const assets = new Map([
   ['/client.js',['text/javascript',readFileSync(join(__dirname,'public','client.js'))]],
@@ -28,7 +29,7 @@ async function jsonBody(req) {
 }
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN
-}), modelClient=createModelClient()}={}) {
+}), modelClient=createModelClient(), loginLimiter=createLoginLimiter()}={}) {
   const events = createServices(store);
   return http.createServer(async(req,res)=>{
     const send=(code,type,data,headers={})=>{
@@ -77,8 +78,11 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
       if(req.method==='POST' && path==='/api/login') {
         const {email,password}=await jsonBody(req);
         if(typeof email!=='string' || typeof password!=='string' || password.length>256) throw new AppError(400,'Enter email and password.');
+        const retryAfter=loginLimiter.attempt(email);
+        if(retryAfter) return json(429,{message:'Too many sign-in attempts. Try again later.'},{'Retry-After':String(retryAfter)});
         const session=await store.login(email,password);
         if(!session) throw new AppError(401,'Email or password is incorrect.');
+        loginLimiter.reset(email);
         return json(200,{ok:true},{'Set-Cookie':cookie(session,28800)});
       }
       if(!path.startsWith('/api/')) throw new AppError(404,'Page not found.');

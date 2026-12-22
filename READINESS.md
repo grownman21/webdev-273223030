@@ -1,5 +1,7 @@
 # Readiness report: Club Events
 
+Draft based on source review and automated tests. The student should verify the live observations and write the final report in their own words.
+
 ## 1. Live URL and how to verify it
 No live Render URL has been verified. After deployment, open the HTTPS address and request /health. Record the address in course.json only after checking it.
 
@@ -35,7 +37,7 @@ The HTML loads CSS and JavaScript. The browser then requests /api/me, /api/auth/
 How I checked: traced render in src/public/client.js. Request count and finish time still require a browser Network recording.
 
 ## 6. Security basics checked
-Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE.
+Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE. Password attempts are limited per account within a single process.
 
 How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs and src/services/events.cjs. The course secret scan runs in CI. A manual full-history search and live HTTPS checks remain pending.
 
@@ -44,7 +46,7 @@ How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs 
 2. High: no classmate review or test-first fixes have been completed.
 3. Medium: real GitHub OAuth and local model execution remain unverified.
 4. Medium: browser widths, keyboard flow, screenshots and waterfall timings need measurement.
-5. Medium: no rate limiting is configured for password sign-in.
+5. Medium: password throttling is in memory per instance and resets on restart. Distributed protection remains unverified.
 
 How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
 
