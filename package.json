@@ -17,7 +17,8 @@
     "demo": "node rehearsal.cjs",
     "demo:stop": "node rehearsal.cjs --stop",
     "demo:test": "node rehearsal.cjs --check && node --env-file=.env.rehearsal --test test/*.test.cjs",
-    "demo:accounts": "node rehearsal.cjs --accounts"
+    "demo:accounts": "node rehearsal.cjs --accounts",
+    "demo:gemini": "node rehearsal.cjs --gemini"
   },
   "repository": {
     "type": "git",

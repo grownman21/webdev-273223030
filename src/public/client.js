@@ -46,7 +46,8 @@ function login(){
   labelled(form,'Password','password','password').autocomplete='current-password';
   form.append(submit);view.append(form);status('');
   if(new URLSearchParams(location.search).has('error')) status('GitHub sign-in failed. If you already have an account, sign in with your password and link GitHub.',true);
-  api('/auth/options').then(options=>{if(options.github) view.append(node('a','Sign in with GitHub',{href:'/auth/github/start'}));}).catch(()=>{});
+  if(new URLSearchParams(location.search).get('error')==='google') status('Google sign-in failed. Try again or use a demo account.',true);
+  api('/auth/options').then(options=>{if(options.google) view.append(node('a','Sign in with Google',{href:'/auth/google/start'}));if(options.github) view.append(node('a','Sign in with GitHub',{href:'/auth/github/start'}));}).catch(()=>{});
 }
 function eventForm(row) {
   const {form,submit}=formWith(row?'Save changes':'Create event',async data=>{

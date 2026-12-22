@@ -5,6 +5,7 @@ const {openStore} = require('./data/store.cjs');
 const {readDemoPasswords} = require('./config/demo-seed.cjs');
 const {startupFailure} = require('./config/startup-diagnostics.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
+const {createGoogleAuth}=require('./auth/google.cjs');
 const {createGitHubAuth} = require('./auth/github.cjs');
 const {createLoginLimiter} = require('./auth/login-limiter.cjs');
 const {createModelClient,createDraftClient,recommend} = require('./model/ollama.cjs');
@@ -38,7 +39,7 @@ function startOAuth(auth,token='') {
 }
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL
-}), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient()}={}) {
+}), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient(), google=createGoogleAuth({clientId:process.env.GOOGLE_CLIENT_ID,clientSecret:process.env.GOOGLE_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL})}={}) {
   const events = createServices(store);
   return http.createServer(async(req,res)=>{
     const send=(code,type,data,headers={})=>{
@@ -59,7 +60,25 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
         catch {return json(503,{status:'error',db:'down'});}
       }
       const user = token ? await store.user(token) : null;
-      if(get && path==='/api/auth/options') return json(200,{github:auth.enabled});
+      if(get && path==='/api/auth/options') return json(200,{github:auth.enabled,...(google.enabled?{google:true}:{})});
+      const googleStateCookie=value=>'club_google_state='+value+'; Path=/auth/google; HttpOnly; SameSite=Lax; Max-Age='+(value?600:0)+(secureCookies?'; Secure':'');
+      if(get && path==='/auth/google/start') {
+        if(!google.enabled) throw new AppError(503,'Google sign-in is not configured.');
+        const {state,url:location}=startOAuth(google);
+        return send(302,'text/plain','Continue to Google.',{Location:location,'Set-Cookie':googleStateCookie(state)});
+      }
+      if(get && path==='/auth/google/callback' && google.enabled) {
+        try {
+          const stateCookieValue=(req.headers.cookie||'').match(/(?:^|;\s*)club_google_state=([\w-]+)/)?.[1];
+          const identity=await google.finish(url.searchParams.get('state'),stateCookieValue,url.searchParams.get('code'));
+          const account=await store.googleAccount(identity);
+          if(account.error) throw Error('Email already registered.');
+          const session=await store.issueSession(account.id);
+          return send(302,'text/plain','Signed in.',{Location:'/events','Set-Cookie':[googleStateCookie(''),cookie(session,28800)]});
+        } catch {
+          return send(302,'text/plain','Google sign-in failed.',{Location:'/login?error=google','Set-Cookie':googleStateCookie('')});
+        }
+      }
       if(get && path==='/auth/github/start') {
         if(!auth.enabled) throw new AppError(503,'GitHub sign-in is not configured.');
         const {state,url:location}=startOAuth(auth);

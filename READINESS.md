@@ -61,3 +61,7 @@ How I checked: reviewed src/model/ollama.cjs and fake-client tests in test/integ
 The project MCP process uses an ordinary session token and calls the same event services as HTTP. Organizer access is checked in the service.
 
 How I checked: reviewed mcp-server/project.cjs and the MCP tests in test/integrations.test.cjs. A real client session remains to be demonstrated.
+
+## Local acceptance update
+
+The project owner confirmed successful Google OAuth sign-in and use of the Gemini model feature on the local demo. The local callback is http://127.0.0.1:3031/auth/google/callback. Google credentials are configured privately and a new Google identity gets a member account. The rehearsal Gemini option sends the recommendation preference and available event titles and IDs, or the organizer's draft description, to Google. The original Ollama option uses loopback. Live Render verification and peer review remain pending.

@@ -34,9 +34,16 @@ async function main(){
     const token=await store.login(users[0].email,users[0].password);
     fs.writeFileSync('.env.rehearsal','DATABASE_URL='+url+'club_demo\nTEST_DATABASE_URL='+url+'club_test\nCLUB_SESSION_TOKEN='+token+'\n');
     if(process.argv.includes('--check')){console.log('Verified all three local logins');await store.close();return;}
-    console.table(users);
-    const app=require('./src/server.cjs').createApp(store,{secureCookies:false});
-    app.listen(3030,'127.0.0.1',()=>console.log('Open http://127.0.0.1:3030/login • Keep passwords off the projector'));
+    const useGemini=process.argv.includes("--gemini");
+    const port=useGemini?3031:3030;
+    if(fs.existsSync('.env.google')) {
+      const settings=require('node:util').parseEnv(fs.readFileSync('.env.google','utf8'));
+      process.env.GOOGLE_CLIENT_ID=settings.GOOGLE_CLIENT_ID||'';
+      process.env.GOOGLE_CLIENT_SECRET=settings.GOOGLE_CLIENT_SECRET||'';
+      if(port===3031) process.env.APP_ORIGIN='http://127.0.0.1:3031';
+    }
+    const app=require('./src/server.cjs').createApp(store,{secureCookies:false,...(useGemini?require('./gemini-local.cjs')():{})});
+    app.listen(port,'127.0.0.1',()=>console.log('Open http://127.0.0.1:'+port+'/login • Keep passwords off the projector'));
   }catch(e){await store.close();throw e;}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

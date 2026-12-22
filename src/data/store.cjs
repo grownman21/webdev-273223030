@@ -123,7 +123,18 @@ function openStore(connectionString=process.env.DATABASE_URL,{schema='public'}={
       return {id};
     });
   }
-  return {...scoped(pool),transaction,migrate,seed,login,issueSession,githubAccount,
+  async function googleAccount(identity) {
+    return transaction(async tx=>{
+      const known=(await tx.query('SELECT member_id FROM google_identities WHERE google_sub=$1',[identity.id])).rows[0];
+      if(known) return {id:known.member_id};
+      const user=(await tx.query('INSERT INTO users(email,hash,club_id) VALUES($1,$2,NULL) ON CONFLICT(email) DO NOTHING RETURNING id',
+        [identity.email,hashPassword(randomBytes(32).toString('hex'))])).rows[0];
+      if(!user) return {error:'Email already registered.'};
+      await tx.query('INSERT INTO google_identities(google_sub,member_id) VALUES($1,$2)',[identity.id,user.id]);
+      return user;
+    });
+  }
+  return {...scoped(pool),transaction,migrate,seed,login,issueSession,githubAccount,googleAccount,
     ping:()=>query('SELECT 1'),close:()=>pool.end(),
     user:async token=>(await query('SELECT u.id,u.email,u.club_id FROM sessions s JOIN users u ON u.id=s.member_id WHERE s.fingerprint=$1 AND s.expires>$2',[fingerprint(token),Date.now()])).rows[0],
     logout:token=>query('DELETE FROM sessions WHERE fingerprint=$1',[fingerprint(token)])};
