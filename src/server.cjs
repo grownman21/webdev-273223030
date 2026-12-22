@@ -3,6 +3,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {openStore} = require('./data/store.cjs');
 const {readDemoPasswords} = require('./config/demo-seed.cjs');
+const {startupFailure} = require('./config/startup-diagnostics.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
 const {createGitHubAuth} = require('./auth/github.cjs');
 const {createLoginLimiter} = require('./auth/login-limiter.cjs');
@@ -131,11 +132,15 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
 }
 async function main() {
   if(!process.env.DATABASE_URL) {console.error('Missing DATABASE_URL. See .env.example.');process.exitCode=1;return;}
-  const store=openStore();
+  let store,phase='demo configuration';
   try {
     const demoPasswords=readDemoPasswords(process.env);
+    phase='database configuration';
+    store=openStore();
+    phase='database migrations';
     await store.migrate();
     if(process.argv.includes('--seed')) {
+      phase='demo seeding';
       const accounts=await store.seed(demoPasswords||undefined);
       if(accounts.length && !demoPasswords) {console.log('Local demo credentials. Keep this output private.');console.table(accounts);}
       else if(accounts.length) console.log('Configured demo accounts created.');
@@ -143,13 +148,14 @@ async function main() {
       await store.close();
       return;
     }
-    if(demoPasswords) await store.seed(demoPasswords);
+    if(demoPasswords) {phase='demo seeding';await store.seed(demoPasswords);}
+    phase='server startup';
     const secure=process.env.NODE_ENV==='production'||process.env.CODESPACES==='true';
     const port=Number(process.env.PORT||3000);
     createApp(store,{secureCookies:secure}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
   } catch(error) {
-    await store.close().catch(()=>{});
-    console.error('Startup failed. Check DATABASE_URL, database availability and demo seed configuration.');
+    if(store) await store.close().catch(()=>{});
+    console.error(startupFailure(phase,error));
     process.exitCode=1;
   }
 }
