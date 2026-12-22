@@ -6,12 +6,12 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --test test/*.test.cjs",
+    "test": "node --env-file-if-exists=.env --test test/*.test.cjs",
     "start": "node --env-file-if-exists=.env src/server.cjs",
     "seed": "node --env-file-if-exists=.env src/server.cjs --seed",
     "mcp": "node mcp-server/server.js",
     "mcp:project": "node --env-file-if-exists=.env mcp-server/project.cjs",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs",
+    "coverage": "node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs",
     "migrate": "node --env-file-if-exists=.env src/migrate.cjs"
   },
   "repository": {
