@@ -15,7 +15,7 @@ async function main() {
       draftClient:async()=>({title:'Site workshop',summary:'Build a site.',tags:['workshop']})});
     await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
     const base='http://127.0.0.1:'+app.address().port;
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,...(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{})});
     const page=await browser.newPage({viewport:{width:1280,height:900}});
     const output=join('artifacts','browser');
     mkdirSync(output,{recursive:true});
