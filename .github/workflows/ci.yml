@@ -220,6 +220,14 @@ jobs:
           node-version: '22.x'
       - run: npm install
       - run: npm run browser:check
+      # One-time transfer of synthetic UI screenshots to the documentation.
+      - name: Export synthetic UI evidence
+        run: |
+          for name in events-380 loading empty error model-fallback; do
+            base64 -w 0 "artifacts/browser/$name.png" | fold -w 3000 | while IFS= read -r part || [ -n "$part" ]; do
+              printf 'EVIDENCE64|%s|%s\n' "$name" "$part"
+            done
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
