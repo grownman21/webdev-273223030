@@ -1,10 +1,8 @@
-const fs=require('node:fs');
-const {parseEnv}=require('node:util');
-const {EVENT_TAGS}=require('./src/domain/event-tags.cjs');
+const {EVENT_TAGS}=require('../domain/event-tags.cjs');
 function gemini(fetcher=fetch){
   async function generate(prompt){
-    const {GEMINI_API_KEY:key,GEMINI_MODEL:model='gemini-3.1-flash-lite'}=parseEnv(fs.readFileSync('.env.gemini','utf8'));
-    if(!key?.trim()||!/^gemini-[a-z0-9.-]+$/.test(model)) throw Error('Check .env.gemini');
+    const {GEMINI_API_KEY:key,GEMINI_MODEL:model='gemini-3.1-flash-lite'}=process.env;
+    if(!key?.trim()||!/^gemini-[a-z0-9.-]+$/.test(model)) throw Error('Check Gemini configuration');
     const r=await fetcher('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
       headers:{'Content-Type':'application/json','x-goog-api-key':key},

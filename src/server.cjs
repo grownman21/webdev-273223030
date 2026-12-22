@@ -2,6 +2,7 @@ const http = require('node:http');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {openStore} = require('./data/store.cjs');
+const createGeminiClients = require('./model/gemini.cjs');
 const {readDemoPasswords} = require('./config/demo-seed.cjs');
 const {startupFailure} = require('./config/startup-diagnostics.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
@@ -171,7 +172,7 @@ async function main() {
     phase='server startup';
     const secure=process.env.NODE_ENV==='production'||process.env.CODESPACES==='true';
     const port=Number(process.env.PORT||3000);
-    createApp(store,{secureCookies:secure}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
+    createApp(store,{secureCookies:secure,...(process.env.GEMINI_API_KEY?createGeminiClients():{})}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
   } catch(error) {
     if(store) await store.close().catch(()=>{});
     console.error(startupFailure(phase,error));

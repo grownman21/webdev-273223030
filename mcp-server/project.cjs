@@ -48,7 +48,9 @@ function createHandler(store, token, {draftClient=createDraftClient()}={}) {
 async function main() {
   const token=process.env.CLUB_SESSION_TOKEN;
   if(!token) throw Error('A local session token is required.');
-  const store=openStore();
+  const demoMode=process.argv.includes('--demo');
+  if(demoMode&&!process.env.DEMO_DATABASE_URL) throw Error('Start the local demo first.');
+  const store=openStore(demoMode?process.env.DEMO_DATABASE_URL:undefined);
   if(!await store.user(token)) {await store.close();throw Error('Session is invalid.');}
   const handle=createHandler(store,token);
   const lines=readline.createInterface({input:process.stdin});

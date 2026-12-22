@@ -15,8 +15,8 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "--env-file=.env.rehearsal",
-        "mcp-server/project.cjs"
+        "--env-file=.env",
+        "mcp-server/project.cjs", "--demo"
       ]
     }
   }
