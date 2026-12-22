@@ -68,6 +68,7 @@ async function main() {
     await organizer.getByLabel('Event description').fill('Build a site');
     await organizer.getByRole('button',{name:'Draft event details'}).click();
     const editor=organizer.locator('form').filter({has:organizer.getByRole('button',{name:'Create event'})});
+    await organizer.getByText('Draft ready. Review the fields before saving.').waitFor();
     await editor.getByLabel('Title',{exact:true}).waitFor();
     assert.equal(await editor.getByLabel('Title',{exact:true}).inputValue(),'Site workshop');
     assert.equal(await editor.getByLabel('Summary (optional)').inputValue(),'Build a site.');
