@@ -2,6 +2,8 @@ services:
   - type: web
     name: club-events-273223030
     runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
     region: frankfurt
     branch: main

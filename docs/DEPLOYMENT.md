@@ -4,7 +4,7 @@ Render builds the Dockerfile from main and checks /health. Neon holds the databa
 
 ## Configure the existing service
 
-1. Confirm the service uses the main branch and Docker runtime.
+1. Confirm the service uses the main branch and Docker runtime. Leave Root Directory blank, set Dockerfile Path to ./Dockerfile and set Docker Build Context Directory to . (the repository root).
 2. In Render, open Environment → Secret Files and create a file named .env. Docker mounts it at /etc/secrets/.env.
 3. Copy the following settings and their live values from your ignored local .env into that file. Keep the connection string and credentials private.
 
