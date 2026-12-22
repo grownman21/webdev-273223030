@@ -23,9 +23,11 @@ function action(label,fn) {
   btn.onclick=async()=>{btn.disabled=true;try{await fn();}catch(e){status(e.message,true);}finally{btn.disabled=false;}};
   return btn;
 }
+let fieldSequence=0;
 function labelled(form,label,name,type,value='') {
-  form.append(node('label',label,{htmlFor:name}));
-  const field=node('input',null,{id:name,name,type,value,required:true});
+  const id=name+'-'+(++fieldSequence);
+  form.append(node('label',label,{htmlFor:id}));
+  const field=node('input',null,{id,name,type,value,required:true});
   form.append(field);return field;
 }
 function formWith(label,save) {

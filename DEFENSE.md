@@ -1,28 +1,28 @@
 # Defence preparation notes
 
-These prompts are a study draft. Write the final answers in your own words after running the application.
+These notes describe the current code. Run the application and explain the decisions in your own words before the defence.
 
 ## What it does
-Explain how a member books and cancels an event and how an organizer manages events.
+Members browse events, register for an available place and cancel their own registrations. Organizers create and edit events for their club. The organizer can review an Ollama draft before saving.
 
 ## The three files to open
-1. src/services/events.cjs — capacity and ownership rules.
-2. src/data/store.cjs — PostgreSQL transactions, row locks and sessions.
-3. mcp-server/project.cjs — tools that reuse the HTTP service rules.
+1. src/services/events.cjs checks ownership, capacity and input.
+2. src/data/store.cjs runs PostgreSQL transactions and locks the event row during registration.
+3. mcp-server/project.cjs exposes tools that call the same services as HTTP.
 
 ## Decisions to explain
-- Stack: why Node.js, browser JavaScript and PostgreSQL fit the project.
-- Rules: why both HTTP and MCP call the same service.
-- Authentication: explain scrypt, sessions, GitHub OAuth, state and PKCE.
-- Model: explain local Ollama, validated event IDs and the fallback.
-- MCP: explain how an ordinary session limits tool permissions.
-- Database: explain the member/event many-to-many relation.
+- Stack: Node handles HTTP, browser JavaScript renders the screens, and PostgreSQL stores durable records.
+- Rules: shared services apply the same authorization checks to HTTP and MCP.
+- Authentication: passwords use salted scrypt. Sessions use random tokens with hashes in the database. GitHub OAuth checks state, PKCE and a verified primary email.
+- Model: local Ollama ranks available event IDs and drafts event details. The app validates output and uses a fallback on failure. An organizer must explicitly save a draft.
+- MCP: a private session token identifies the caller. The service checks organizer access and registration ownership.
+- Database: registrations link members and events. A unique constraint prevents duplicate registrations, and an event row lock serializes capacity checks.
 
 ## Evidence to collect
-Run npm test, npm run coverage and node checks/ex3.mjs. Record the results. Demonstrate two competing bookings, a denied cancellation and the model fallback. Verify the live deployment and peer review when available.
+Run npm test, npm run coverage and node checks/ex3.mjs. Demonstrate two competing bookings, a denied cancellation and the model fallback. Verify the live deployment and peer review when available.
 
 ## Gaps
-Review READINESS.md. Add your own observations and the reasons for any gaps.
+The live deployment, real GitHub OAuth and local Ollama inference still need verification. Free Render hosting without a local model uses the fallback. Browser measurements and a classmate review remain pending.
 
 ## The thing I did not write and cannot explain
-Identify a function you still need to learn. Read it line by line and write what you can explain in your own words.
+After reading the code, identify a function you still need to understand and explain it line by line in your own words.

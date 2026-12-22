@@ -51,7 +51,7 @@ How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs 
 How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
 
 ## 8. Model feature
-The preference and available event titles and IDs are sent to the loopback model process. Names, emails and registrations are excluded. Local inference has no hosted per-request fee. Hardware and electricity costs vary. The app validates IDs and falls back on timeouts or invalid responses.
+The preference and available event titles and IDs are sent to the loopback model process. Organizer descriptions are also sent locally to draft a title, summary and tags. Drafts require an explicit save. Names, emails and registrations are excluded. Local inference has no hosted per-request fee. Hardware and electricity costs vary. The app validates IDs and draft fields and falls back on timeouts or invalid responses.
 
 How I checked: reviewed src/model/ollama.cjs and fake-client tests in test/integrations.test.cjs. Real model latency and machine costs remain unmeasured.
 

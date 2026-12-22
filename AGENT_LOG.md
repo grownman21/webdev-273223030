@@ -32,3 +32,10 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: Reviewed the course instructions and preserved the original SQLite migration. CI will verify the new PostgreSQL implementation.
 - Went wrong: The earlier implementation assumed a persistent SQLite volume. The course specifies Neon for Render persistence.
 - Changed by hand: No manual changes recorded.
+
+## 2026-12-22 · Local drafting and review
+- Goal: Complete the organizer drafting feature and review the application against the course.
+- Delegated: Add validated local Ollama drafts, shared MCP and HTTP access, tests and documentation.
+- Checkpoints: CI passed 19 tests and the specification and MCP checks before the security review.
+- Went wrong: OAuth state storage was unbounded and multiple forms reused input IDs. Regression tests failed in CI before the fixes.
+- Changed by hand: No manual changes recorded. Live deployment and partner review remain pending.

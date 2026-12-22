@@ -27,6 +27,13 @@ async function jsonBody(req) {
     return obj;
   } catch { throw new AppError(400,'Enter a valid JSON object.'); }
 }
+function startOAuth(auth,token='') {
+  try {return auth.start(token);}
+  catch(error) {
+    if(error.code==='OAUTH_BUSY') throw new AppError(503,'Too many pending sign-ins. Try again later.');
+    throw error;
+  }
+}
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN
 }), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient()}={}) {
@@ -53,7 +60,7 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
       if(get && path==='/api/auth/options') return json(200,{github:auth.enabled});
       if(get && path==='/auth/github/start') {
         if(!auth.enabled) throw new AppError(503,'GitHub sign-in is not configured.');
-        const {state,url:location}=auth.start();
+        const {state,url:location}=startOAuth(auth);
         return send(302,'text/plain','Continue to GitHub.',{Location:location,'Set-Cookie':stateCookie(state)});
       }
       if(get && path==='/auth/github/callback') {
@@ -92,7 +99,7 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
       if(get && path==='/api/events') return json(200,await events.list(user));
       if(req.method==='POST' && path==='/api/auth/github/link') {
         if(!auth.enabled) throw new AppError(503,'GitHub sign-in is not configured.');
-        const {state,url:location}=auth.start(token);
+        const {state,url:location}=startOAuth(auth,token);
         return json(200,{location},{'Set-Cookie':stateCookie(state)});
       }
       if(req.method==='POST' && path==='/api/recommendations') {

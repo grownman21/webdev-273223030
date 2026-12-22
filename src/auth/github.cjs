@@ -1,11 +1,14 @@
 const {randomBytes,createHash} = require('node:crypto');
 
-function createGitHubAuth({clientId, clientSecret, origin, fetcher=fetch, clock=Date.now}={}) {
+function createGitHubAuth({clientId, clientSecret, origin, fetcher=fetch, clock=Date.now, maxPending=1000}={}) {
   const pending = new Map();
   const enabled = Boolean(clientId && clientSecret && origin);
   function start(linkToken = '') {
     if (!enabled) throw Error('GitHub sign-in is not configured.');
     for (const [key,value] of pending) if (value.expires <= clock()) pending.delete(key);
+    if(pending.size>=maxPending) {
+      const error=Error('Too many pending sign-ins. Try again later.');error.code='OAUTH_BUSY';throw error;
+    }
     const state = randomBytes(32).toString('base64url');
     const verifier=randomBytes(32).toString('base64url');
     const challenge=createHash('sha256').update(verifier).digest('base64url');
