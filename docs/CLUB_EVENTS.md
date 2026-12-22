@@ -31,7 +31,14 @@ Register a GitHub OAuth app with callback APP_ORIGIN/auth/github/callback. Set G
 
 ## Model suggestions
 
-Run Ollama locally with llama3.2 and set OLLAMA_URL to its loopback HTTP address. The model ranks available event IDs. The app checks every ID and falls back after 2.5 seconds or on invalid output. A Render instance without a local model uses the fallback.
+Run Ollama locally with llama3.2 and set OLLAMA_URL to its loopback HTTP address. The model ranks available event IDs. The app checks every ID and falls back after 30 seconds or on invalid output. Organizers can also enter a description in Organize to draft a title, summary and tags. Review and edit the fields, add the venue, time and capacity, then create the event. Drafting never saves automatically. A Render instance without a local model uses the fallback.
+
+To run Ollama in Docker alongside the app locally, start the container and pull the model. The named volume retains the model between runs.
+
+~~~bash
+docker run -d --name club-ollama -p 127.0.0.1:11434:11434 -v club-ollama:/root/.ollama ollama/ollama
+docker exec club-ollama ollama pull llama3.2
+~~~
 
 ## Project MCP
 

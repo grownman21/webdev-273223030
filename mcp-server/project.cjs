@@ -1,6 +1,7 @@
 // Club Events MCP server. All actions use the same services as the HTTP API.
 const readline = require('node:readline');
 const {openStore} = require('../src/data/store.cjs');
+const {createDraftClient} = require('../src/model/ollama.cjs');
 const {createServices} = require('../src/services/events.cjs');
 
 const tools = [
@@ -10,11 +11,13 @@ const tools = [
     inputSchema:{type:'object',properties:{eventId:{type:'integer',minimum:1}},required:['eventId']}},
   {name:'cancel_registration',description:'Cancel a registration owned by the signed-in member.',
     inputSchema:{type:'object',properties:{registrationId:{type:'integer',minimum:1}},required:['registrationId']}},
+  {name:'draft_event',description:'Draft event details for organizer review without saving.',
+    inputSchema:{type:'object',properties:{description:{type:'string',maxLength:500}},required:['description']}},
   {name:'create_event',description:'Create an event for the signed-in organizer’s club.',
     inputSchema:{type:'object',properties:{title:{type:'string'},venue:{type:'string'},
       starts_at:{type:'string'},capacity:{type:'integer',minimum:1}},required:['title','venue','starts_at','capacity']}}
 ];
-function createHandler(store, token) {
+function createHandler(store, token, {draftClient=createDraftClient()}={}) {
   const service=createServices(store);
   const error=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}});
   const result=(id,value)=>({jsonrpc:'2.0',id,result:value});
@@ -32,6 +35,7 @@ function createHandler(store, token) {
     try {
       const user=token?await store.user(token):null;
       if(name==='list_events') return toolResult(id,await service.list(user));
+      if(name==='draft_event') return toolResult(id,await service.draft(user,args.description,draftClient));
       if(name==='create_event') return toolResult(id,{id:await service.save(user,args)});
       const value=name==='register_event'?args.eventId:args.registrationId;
       if(!Number.isSafeInteger(value)||value<1) return toolResult(id,'A positive record number is required.',true);

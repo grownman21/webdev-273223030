@@ -46,10 +46,13 @@ function openStore(connectionString=process.env.DATABASE_URL,{schema='public'}={
       },
       getRegistration:id=>one('SELECT * FROM registrations WHERE id=$1'+(locked?' FOR UPDATE':''),[id]),
       removeRegistration:id=>q('DELETE FROM registrations WHERE id=$1',[id]),
-      async addEvent(club,values) {
-        return (await one('INSERT INTO events(club_id,title,venue,starts_at,capacity) VALUES($1,$2,$3,$4,$5) RETURNING id',[club,...values])).id;
+      async addEvent(club,[title,venue,start,capacity,summary='',tags=[]]) {
+        return (await one('INSERT INTO events(club_id,title,venue,starts_at,capacity,summary,tags) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',
+          [club,title,venue,start,capacity,summary,tags])).id;
       },
-      editEvent:(id,values)=>q('UPDATE events SET title=$1,venue=$2,starts_at=$3,capacity=$4 WHERE id=$5',[...values,id]),
+      editEvent:(id,[title,venue,start,capacity,summary,tags])=>q(
+        'UPDATE events SET title=$1,venue=$2,starts_at=$3,capacity=$4,summary=$5,tags=$6 WHERE id=$7',
+        [title,venue,start,capacity,summary,tags,id]),
       async upcoming(user,now) {
         return (await q('SELECT e.*, c.name AS club, (e.capacity-(SELECT count(*) FROM registrations r WHERE r.event_id=e.id))::int AS free, (SELECT id FROM registrations r WHERE r.event_id=e.id AND r.member_id=$1) AS registration FROM events e JOIN clubs c ON c.id=e.club_id WHERE e.starts_at>$2 ORDER BY e.starts_at,e.id',[user,now])).rows;
       }

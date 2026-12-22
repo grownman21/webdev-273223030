@@ -5,7 +5,7 @@ const {openStore} = require('./data/store.cjs');
 const {createServices,AppError} = require('./services/events.cjs');
 const {createGitHubAuth} = require('./auth/github.cjs');
 const {createLoginLimiter} = require('./auth/login-limiter.cjs');
-const {createModelClient,recommend} = require('./model/ollama.cjs');
+const {createModelClient,createDraftClient,recommend} = require('./model/ollama.cjs');
 const assets = new Map([
   ['/client.js',['text/javascript',readFileSync(join(__dirname,'public','client.js'))]],
   ['/style.css',['text/css',readFileSync(join(__dirname,'public','style.css'))]]
@@ -29,7 +29,7 @@ async function jsonBody(req) {
 }
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN
-}), modelClient=createModelClient(), loginLimiter=createLoginLimiter()}={}) {
+}), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient()}={}) {
   const events = createServices(store);
   return http.createServer(async(req,res)=>{
     const send=(code,type,data,headers={})=>{
@@ -102,6 +102,7 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
       if(req.method==='POST' && path==='/api/logout') {
         await store.logout(token);return json(200,{ok:true},{'Set-Cookie':cookie('',0)});
       }
+      if(req.method==='POST' && path==='/api/events/draft') return json(200,await events.draft(user,body.description,draftClient));
       if(req.method==='POST' && path==='/api/events') return json(201,{id:await events.save(user,body)});
       const match=path.match(/^\/api\/(events|registrations)\/(\d+)(\/register)?$/);
       if(match) {

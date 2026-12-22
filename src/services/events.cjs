@@ -1,3 +1,5 @@
+const {draftEvent}=require('../model/ollama.cjs');
+const {EVENT_TAGS}=require('../domain/event-tags.cjs');
 class AppError extends Error {
   constructor(status,message) {super(message);this.status=status;}
 }
@@ -35,14 +37,18 @@ function createServices(store,now=()=>new Date().toISOString()) {
   async function save(user,fields,id=null) {
     requireUser(user);
     if(!user.club_id) throw new AppError(403,'Organizer access required.');
-    const {title,venue,starts_at,capacity}=fields;
+    const {title,venue,starts_at,capacity,summary='',tags=[]}=fields;
     const time=typeof starts_at==='string'?Date.parse(starts_at):NaN;
     if(typeof title!=='string' || !title.trim() || title.length>120 ||
        typeof venue!=='string' || !venue.trim() || venue.length>160 ||
        !positive(capacity) || !Number.isFinite(time) || time<=Date.parse(now())) {
       throw new AppError(400,'Enter a title, venue, future start time and a positive whole capacity.');
     }
-    const clean=[title.trim(),venue.trim(),new Date(time).toISOString(),capacity];
+    if(typeof summary!=='string' || summary.length>500 || !Array.isArray(tags) || tags.length>5 ||
+       tags.some(tag=>!EVENT_TAGS.includes(tag)) || new Set(tags).size!==tags.length) {
+      throw new AppError(400,'Enter a summary of up to 500 characters and up to five distinct event tags.');
+    }
+    const clean=[title.trim(),venue.trim(),new Date(time).toISOString(),capacity,summary.trim(),tags];
     return store.transaction(async tx=>{
       if(id===null) return tx.addEvent(user.club_id,clean);
       const event=await tx.getEvent(id);
@@ -53,6 +59,14 @@ function createServices(store,now=()=>new Date().toISOString()) {
       return id;
     });
   }
-  return {list,register,cancel,save};
+  async function draft(user,description,client) {
+    requireUser(user);
+    if(!user.club_id) throw new AppError(403,'Organizer access required.');
+    if(typeof description!=='string' || !description.trim() || description.length>500) {
+      throw new AppError(400,'Enter a description of up to 500 characters.');
+    }
+    return draftEvent(description.trim(),client);
+  }
+  return {list,register,cancel,save,draft};
 }
 module.exports={AppError,createServices};

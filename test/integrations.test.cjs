@@ -74,7 +74,7 @@ test('MCP enforces the same member and organizer rules as HTTP',async()=>{
     const call=(method,params={})=>handle({jsonrpc:'2.0',id:++id,method,params});
     const tool=async(name,args)=>(await call('tools/call',{name,arguments:args})).result;
     assert.ok((await call('initialize',{protocolVersion:'2024-11-05'})).result.capabilities.tools);
-    assert.equal((await call('tools/list')).result.tools.length,4);
+    assert.equal((await call('tools/list')).result.tools.length,5);
     assert.equal(await handle({jsonrpc:'2.0',method:'notifications/initialized'}),null);
     assert.equal((await handle(null)).error.code,-32600);
     assert.equal((await call('missing')).error.code,-32601);
