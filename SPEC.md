@@ -19,7 +19,7 @@ Club events
 - Support keyboard navigation and narrow screens.
 
 ## The model feature
-- Model: locally hosted Ollama with llama3.2.
+- Model: local Ollama with llama3.2.
 - Input: a member's preference and titles and IDs of available events.
 - Output: up to three validated event IDs.
 - When it fails: a 2.5-second timeout, invalid response or unavailable model triggers a deterministic fallback using available events.
@@ -48,6 +48,9 @@ HTML, CSS and browser JavaScript provide sign-in, upcoming events, my registrati
 - The project MCP server in mcp-server/project.cjs calls the same services.
 - The HTTP server currently also handles request parsing and routing in one file. Splitting routes would be useful as the application grows.
 
+### First slice
+Sign in, show available events, and enforce capacity when registering.
+
 ## Acceptance criteria
 - [AC-1] A signed-in member can list upcoming events.
 - [AC-2] A member cannot register for a missing, started, duplicate or full event.
@@ -58,9 +61,6 @@ HTML, CSS and browser JavaScript provide sign-in, upcoming events, my registrati
 - [AC-7] Event suggestions use validated model IDs or a deterministic fallback.
 - [AC-8] A committed registration remains present after reopening the database.
 - [AC-9] HTTP requests enforce member and organizer permissions.
-
-### Slice 1: sign-in and event list
-Sign in, show available events, and enforce capacity when registering.
 
 ## Traceability
 | Criterion | Test |
