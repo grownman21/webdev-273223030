@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: club-events-273223030
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: club-events-course-project
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: DEMO_ORGANIZER_PASSWORD
+        sync: false
+      - key: DEMO_MEMBER_PASSWORD
+        sync: false
+      - key: DEMO_OTHER_PASSWORD
+        sync: false

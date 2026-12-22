@@ -4,8 +4,20 @@
     "my-project": {
       "type": "stdio",
       "command": "node",
-      "args": ["mcp-server/server.js"],
-      "env": { "MCP_TOKEN": "${env:MCP_TOKEN}" }
+      "args": [
+        "mcp-server/server.js"
+      ],
+      "env": {
+        "MCP_TOKEN": "${env:MCP_TOKEN}"
+      }
+    },
+    "club-events": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "--env-file=.env.rehearsal",
+        "mcp-server/project.cjs"
+      ]
     }
   }
 }

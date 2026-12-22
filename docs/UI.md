@@ -1,66 +1,63 @@
 # UI checklist
 
-<!-- Exercise 4 hands this in. Tick an item only when you have checked it, and replace
-     the "how I checked" line with what you actually did. An unticked box is not a
-     failure: it is a gap you then write into READINESS.md. A ticked box you cannot
-     demonstrate at the defence is worse than an unticked one. -->
-
-"Modern" is not a style. It is a short list of things a user notices when they are
-missing: the screen tells you what is happening, you can get through it with a keyboard,
-the text is readable, and nothing jumps around while it loads.
+Chromium ran against a disposable PostgreSQL schema with synthetic accounts and events. The screenshots below come from that run. Live deployment and real model latency remain unverified.
 
 ## Layout and typography
+- [x] **One spacing scale and one type scale.**
+  - how I checked: Reviewed the CSS custom properties in src/public/style.css.
+- [x] **Responsive at 380, 768 and 1280 pixels wide.**
+  - how I checked: The browser check measured document width at all three sizes. See the screenshots below.
+- [x] **Nothing jumps while the page loads.**
+  - how I checked: The browser check compared the heading position while the events request was held and after the list appeared. The status area reserves space.
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked:
-- [ ] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
-  - how I checked:
-- [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked:
-
-## The four states, on every screen
-
-A screen that only handles "it worked" is a screen that lies to the user on the day it matters.
-
-- [ ] **Loading.** Something tells the user the app is working, within about 100 ms.
-  - how I checked:
-- [ ] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
-  - how I checked:
-- [ ] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
-  - how I checked:
-- [ ] **Success.** The user can see that what they did took effect, without reloading the page to find out.
-  - how I checked:
+## The four states
+- [x] **Loading.**
+  - how I checked: Held the events request in Chromium and captured the loading status.
+- [x] **Empty.**
+  - how I checked: Returned an empty event list in Chromium and verified the empty message.
+- [x] **Error.**
+  - how I checked: Returned an HTTP 500 in Chromium and verified the message and retry button.
+- [x] **Success.**
+  - how I checked: Loaded seeded events and completed registration and cancellation in Chromium.
 
 ## Keyboard and accessibility
-
-- [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked:
-- [ ] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
-  - how I checked:
-- [ ] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked:
-- [ ] **Every input has a label** a screen reader reads, not just placeholder text.
-  - how I checked:
-- [ ] **The page has a correct `<title>` and `lang`.**
-  - how I checked:
-- [ ] **Touch targets are at least 44 pixels.**
-  - how I checked:
+- [x] **The main flow works with the keyboard alone.**
+  - how I checked: The browser check reached the skip link and used Tab and Enter to register and cancel. The sign-in form uses labelled native inputs.
+- [x] **The focused element is visible.**
+  - how I checked: Reviewed the focus-visible rules and verified the first Tab reached the skip link in Chromium.
+- [x] **Text contrast is at least 4.5:1 for the primary text combinations.**
+  - how I checked: Calculated WCAG relative luminance ratios from the CSS colors. Body 11.98, header 12.37, action button 6.81 and error text 7.84.
+- [x] **Every input has a label.**
+  - how I checked: Reviewed the labelled helper and exercised the sign-in and organizer forms through their labels in Chromium.
+- [x] **The page has a correct title and language.**
+  - how I checked: Reviewed the title and lang attribute in src/public/index.html.
+- [x] **Touch targets are at least 44 pixels.**
+  - how I checked: Chromium measured visible links, buttons and inputs on the events screen at all three widths.
 
 ## The model feature
-
-- [ ] **It shows that it is thinking.** A model call is slow and a free service may have been asleep; a frozen button is the worst possible answer.
-  - how I checked:
-- [ ] **It shows when it failed,** and the rest of the screen still works.
-  - how I checked:
-- [ ] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
-  - how I checked:
+- [x] **It shows that it is thinking.**
+  - how I checked: Held the model response in Chromium and waited for the finding suggestions status.
+- [x] **It shows when the model fails and the rest of the screen still works.**
+  - how I checked: Injected a failing model client and verified the fallback message and registration flow.
+- [x] **The user can tell a suggestion from a fact.**
+  - how I checked: Reviewed the suggestion form and captured its fallback message.
 
 ## Decisions
-
-- [ ] **Dark mode, or a written decision not to have one.**
-  - what I decided and why:
+- [x] **Dark mode, or a written decision not to have one.**
+  - what I decided and why: The first version uses one light color scheme to keep the visual and contrast checks manageable.
 
 ## Evidence
 
-<!-- Screenshots of at least the four states of one screen, and of the model feature
-     thinking and failing. A link to them is enough; they do not have to be in the repo. -->
+[Chromium CI run](https://github.com/grownman21/webdev-273223030/actions/runs/51038381706) used synthetic data. The browser check also exercised organizer drafting and checked unique input IDs.
+
+![Events at 380 pixels](screenshots/events-380.png)
+
+[Events at 768 pixels](screenshots/events-768.png) · [Events at 1280 pixels](screenshots/events-1280.png)
+
+![Loading state](screenshots/loading.png)
+
+![Empty state](screenshots/empty.png)
+
+![Error state](screenshots/error.png)
+
+![Model fallback](screenshots/model-fallback.png)

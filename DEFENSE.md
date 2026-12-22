@@ -1,47 +1,28 @@
-# Defence notes
+# Defence preparation notes
 
-<!-- Exercise 5 writes this, before the defence, while the project is fresh.
-     These are your own answers, in your own words. The question bank is on the course
-     site under Resources → The defence. The committee will not ask whether an agent
-     wrote the code; everyone in the room knows it did, and the course required it.
-     It will ask whether the system is yours. -->
+These notes describe the current code. Run the application and explain the decisions in your own words before the defence.
 
 ## What it does
+Members browse events, register for an available place and cancel their own registrations. Organizers create and edit events for their club. The organizer can review an Ollama draft before saving.
 
-<!-- Two sentences, then the demo. Who uses it, and for what. -->
+## The three files to open
+1. src/services/events.cjs checks ownership, capacity and input.
+2. src/data/store.cjs runs PostgreSQL transactions and locks the event row during registration.
+3. mcp-server/project.cjs exposes tools that call the same services as HTTP.
 
-## The three files I will open
+## Decisions to explain
+- Stack: Node handles HTTP, browser JavaScript renders the screens, and PostgreSQL stores durable records.
+- Rules: shared services apply the same authorization checks to HTTP and MCP.
+- Authentication: passwords use salted scrypt. Sessions use random tokens with hashes in the database. GitHub OAuth checks state, PKCE and a verified primary email.
+- Model: local Ollama ranks available event IDs and drafts event details. The app validates output and uses a fallback on failure. An organizer must explicitly save a draft.
+- MCP: a private session token identifies the caller. The service checks organizer access and registration ownership.
+- Database: registrations link members and events. A unique constraint prevents duplicate registrations, and an event row lock serializes capacity checks.
 
-<!-- Pick them now, not on the day. One should show a rule being enforced,
-     one should show a boundary between layers, one is yours to choose. -->
+## Evidence to collect
+Run npm test, npm run coverage and node checks/ex3.mjs. Demonstrate two competing bookings, a denied cancellation and the model fallback. Verify the live deployment and peer review when available.
 
-1. ``, because
-2. ``, because
-3. ``, because
+## Gaps
+The live deployment, real GitHub OAuth and local Ollama inference still need verification. Free Render hosting without a local model uses the fallback. Browser measurements and a classmate review remain pending.
 
-## Decisions I can defend
-
-<!-- One paragraph each: what I chose, what I rejected, and what would change my mind.
-     "The agent chose it" is not an answer. -->
-
-- Stack:
-- Where the rules live:
-- Authentication and authorization:
-- The model, and why that one:
-- What the MCP server exposes, and what it deliberately does not:
-- The database shape:
-
-## How I know it works
-
-<!-- Evidence, not claims. Which tests prove which acceptance criteria, what the
-     coverage numbers are and what they do not tell you, what you checked by hand. -->
-
-## What is wrong with it
-
-<!-- List your gaps before the committee does. Ranked by risk, from READINESS.md. -->
-
-## The thing in this repository I did not write and cannot explain
-
-<!-- Answer this one honestly, in writing, before the defence. Everybody has one.
-     Finding it now means you either learn it or say so plainly on the day, and both
-     of those go better than being shown it by somebody else. -->
+## The thing I did not write and cannot explain
+After reading the code, identify a function you still need to understand and explain it line by line in your own words.

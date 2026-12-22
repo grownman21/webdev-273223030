@@ -3,18 +3,24 @@
 Read this file at the start of every session. Keep it short and correct; update it when the project changes.
 
 ## Project
+
+Club Events Management System serves members and organizers. See SPEC.md.
+
 <!-- One or two sentences: what the app does and for whom. Link SPEC.md. -->
 See `SPEC.md` for goals, non-goals and acceptance criteria.
 
 ## Commands
 <!-- How to install, run, test. Keep these exact and working. -->
-- Install: 
-- Run: 
-- Test: 
-- Coverage: 
-- MCP server: 
+- Install: Node.js 22.13 or newer; npm install. Configure DATABASE_URL for the app and TEST_DATABASE_URL for a disposable test database.
+- Run: npm run migrate, then npm start. Optional demo seed: npm run seed.
+- Test: npm test
+- Coverage: npm run coverage
+- MCP server: npm run mcp:project (CLUB_SESSION_TOKEN required)
 
 ## Conventions
+
+Application code lives in src. Services enforce rules, data access owns PostgreSQL queries, and HTTP and MCP share services. Tests live in test.
+
 <!-- Folder layout, naming, where business rules live, how errors are returned to the client. -->
 
 ## Layers
@@ -30,8 +36,8 @@ that talks to the database directly is a second, unguarded way into your data: n
 
 ## The model feature
 <!-- Provider, env var, and the call site. -->
-- The provider is named in exactly one file: 
-- The key comes from an environment variable and is never committed or logged.
+- The local model client is in src/model/ollama.cjs.
+- The local model requires no provider key. GitHub OAuth credentials come from environment variables.
 - Every call has a timeout and a deterministic fallback, so the app still works when the provider is down or rate-limited.
 - The model's output is re-checked against real data before anything is saved or shown.
 - Tests never call the provider: they pass in a fake client.
