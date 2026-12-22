@@ -21,6 +21,8 @@ How I checked: no Render account or deployed address was available to this sessi
 
 How I checked: reviewed process.env references in src, mcp-server/project.cjs and the CI workflow.
 
+Demo initialization uses SEED_DEMO_DATA and three private password variables, DEMO_ORGANIZER_PASSWORD, DEMO_MEMBER_PASSWORD and DEMO_OTHER_PASSWORD. Render supplies RENDER_EXTERNAL_URL as an alternative origin.
+
 ## 3. What happens when things fail
 /health returns 503 when the database query fails. Invalid JSON returns a readable 400. Unexpected errors return a generic message. A model failure triggers the date-ordered fallback. A Render rollback and its duration remain unmeasured.
 
@@ -45,13 +47,13 @@ How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs 
 1. High: Render and Neon deployment and redeploy persistence are unverified.
 2. High: no classmate review or test-first fixes have been completed.
 3. Medium: real GitHub OAuth and local model execution remain unverified.
-4. Medium: browser widths, keyboard flow, screenshots and waterfall timings need measurement.
+4. Medium: CI checked widths and keyboard booking. Live waterfall measurements remain pending.
 5. Medium: password throttling is in memory per instance and resets on restart. Distributed protection remains unverified.
 
 How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
 
 ## 8. Model feature
-The preference and available event titles and IDs are sent to the loopback model process. Organizer descriptions are also sent locally to draft a title, summary and tags. Drafts require an explicit save. Names, emails and registrations are excluded. Local inference has no hosted per-request fee. Hardware and electricity costs vary. The app validates IDs and draft fields and falls back on timeouts or invalid responses.
+The app sends a preference and available event titles and IDs to Ollama on the same machine. No inference request leaves the host. Free Render uses the fallback without a local model. Organizer descriptions are also sent locally to draft a title, summary and tags. Drafts require an explicit save. The app excludes account fields and registrations. Free text can still contain personal information. Local inference has no hosted per-request fee. Hardware and electricity costs vary. The app validates IDs and draft fields and falls back on timeouts or invalid responses.
 
 How I checked: reviewed src/model/ollama.cjs and fake-client tests in test/integrations.test.cjs. Real model latency and machine costs remain unmeasured.
 

@@ -1,12 +1,25 @@
 {
   "context": {
-    "fileName": ["AGENTS.md"]
+    "fileName": [
+      "AGENTS.md"
+    ]
   },
   "mcpServers": {
     "my-project": {
       "command": "node",
-      "args": ["mcp-server/server.js"],
-      "env": { "MCP_TOKEN": "$MCP_TOKEN" }
+      "args": [
+        "mcp-server/server.js"
+      ],
+      "env": {
+        "MCP_TOKEN": "$MCP_TOKEN"
+      }
+    },
+    "club-events": {
+      "command": "node",
+      "args": [
+        "--env-file=.env.rehearsal",
+        "mcp-server/project.cjs"
+      ]
     }
   }
 }

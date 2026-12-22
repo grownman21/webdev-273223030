@@ -11,9 +11,13 @@
     "seed": "node --env-file-if-exists=.env src/server.cjs --seed",
     "mcp": "node mcp-server/server.js",
     "mcp:project": "node --env-file-if-exists=.env mcp-server/project.cjs",
-    "coverage": "node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include='src/services/**' --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=80 test/*.test.cjs",
+    "coverage": "node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include=\"src/services/**\" --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 test/*.test.cjs && node --env-file-if-exists=.env --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=80 test/*.test.cjs",
     "migrate": "node --env-file-if-exists=.env src/migrate.cjs",
-    "browser:check": "node checks/browser-smoke.cjs"
+    "browser:check": "node checks/browser-smoke.cjs",
+    "demo": "node rehearsal.cjs",
+    "demo:stop": "node rehearsal.cjs --stop",
+    "demo:test": "node rehearsal.cjs --check && node --env-file=.env.rehearsal --test test/*.test.cjs",
+    "demo:accounts": "node rehearsal.cjs --accounts"
   },
   "repository": {
     "type": "git",
@@ -34,5 +38,8 @@
   },
   "devDependencies": {
     "playwright-core": "1.55.1"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19"
   }
 }
