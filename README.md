@@ -1,5 +1,7 @@
 # Club Events project
 
+The final submission and current deployment documentation are on [`main`](https://github.com/grownman21/webdev-273223030/tree/main). This branch contains earlier implementation work.
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/grownman21/webdev-273223030/tree/club-events-course-project)
 
 See [the deployment guide](docs/DEPLOYMENT.md), [local setup](docs/CLUB_EVENTS.md) and [the demonstration guide](docs/DEMO.md). PostgreSQL is required. Tests use a separate disposable database.

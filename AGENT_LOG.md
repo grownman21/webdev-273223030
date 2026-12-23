@@ -38,7 +38,7 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Delegated: Add validated local Ollama drafts, shared MCP and HTTP access, tests and documentation.
 - Checkpoints: CI passed 19 tests and the specification and MCP checks before the security review.
 - Went wrong: OAuth state storage was unbounded and multiple forms reused input IDs. Regression tests failed in CI before the fixes.
-- Changed by hand: No manual changes recorded. Live deployment and partner review remain pending.
+- Changed by hand: No manual changes recorded in this session. Deployment and peer-review evidence are in the final submission on `main`.
 
 ## 2026-12-22 · Browser verification
 - Goal: Verify responsive layouts and UI states with Chromium.
