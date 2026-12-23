@@ -54,7 +54,7 @@ function openStore(connectionString=process.env.DATABASE_URL,{schema='public'}={
         'UPDATE events SET title=$1,venue=$2,starts_at=$3,capacity=$4,summary=$5,tags=$6 WHERE id=$7',
         [title,venue,start,capacity,summary,tags,id]),
       async upcoming(user,now) {
-        return (await q('SELECT e.*, c.name AS club, (e.capacity-(SELECT count(*) FROM registrations r WHERE r.event_id=e.id))::int AS free, (SELECT id FROM registrations r WHERE r.event_id=e.id AND r.member_id=$1) AS registration FROM events e JOIN clubs c ON c.id=e.club_id WHERE e.starts_at>$2 ORDER BY e.starts_at,e.id',[user,now])).rows;
+        return (await q('SELECT e.id,e.club_id,e.title,e.venue,e.starts_at,e.capacity,e.summary,e.tags,c.name AS club, (e.capacity-(SELECT count(*) FROM registrations r WHERE r.event_id=e.id))::int AS free, (SELECT id FROM registrations r WHERE r.event_id=e.id AND r.member_id=$1) AS registration FROM events e JOIN clubs c ON c.id=e.club_id WHERE e.starts_at>$2 ORDER BY e.starts_at,e.id',[user,now])).rows;
       }
     };
   }

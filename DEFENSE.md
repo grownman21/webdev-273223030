@@ -3,7 +3,7 @@
 These notes describe the current code. Run the application and explain the decisions in your own words before the defence.
 
 ## What it does
-Members browse events, register for an available place and cancel their own registrations. Organizers create and edit events for their club. The organizer can review an Ollama draft before saving.
+Members browse events, register for an available place and cancel their own registrations. Organizers create and edit events for their club.
 
 ## The three files to open
 1. src/services/events.cjs checks ownership, capacity and input.
@@ -14,7 +14,7 @@ Members browse events, register for an available place and cancel their own regi
 - Stack: Node handles HTTP, browser JavaScript renders the screens, and PostgreSQL stores durable records.
 - Rules: shared services apply the same authorization checks to HTTP and MCP.
 - Authentication: passwords use salted scrypt. Sessions use random tokens with hashes in the database. GitHub OAuth checks state, PKCE and a verified primary email.
-- Model: local Ollama ranks available event IDs and drafts event details. The app validates output and uses a fallback on failure. An organizer must explicitly save a draft.
+- Model: the model ranks available event IDs. The app validates the output and falls back to date order when the provider fails.
 - MCP: a private session token identifies the caller. The service checks organizer access and registration ownership.
 - Database: registrations link members and events. A unique constraint prevents duplicate registrations, and an event row lock serializes capacity checks.
 

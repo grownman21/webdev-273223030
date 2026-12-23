@@ -19,13 +19,12 @@ Club events
 - Support keyboard navigation and narrow screens.
 
 ## The model feature
-- Reason for the local model: preferences stay on the application machine and no external inference credentials are needed.
-- Data flow: the preference and available event titles and IDs go to the loopback model process. Names, emails and registrations are excluded.
+- Providers: local Ollama is the default. When Gemini is configured, the site labels the transfer before a member requests suggestions.
+- Data flow: the preference and available event titles and IDs go to the configured model provider (loopback Ollama or Google Gemini). Account fields and registrations are excluded. Organizer titles and free text may still contain personal information.
 - Model: local Ollama with llama3.2.
 - Input: a member's preference and titles and IDs of available events.
-- Output: up to three validated event IDs. Organizers can also draft a title, summary and tags from a short description for review before saving.
-- Draft input: an organizer's description of up to 500 characters. Drafts never save automatically.
-- When it fails: a 30-second timeout, invalid response or unavailable model triggers a deterministic fallback using available events or the original description.
+- Output: up to three validated event IDs.
+- When it fails: a 30-second timeout, invalid response or unavailable model triggers a deterministic fallback using available events in date order.
 
 ## Auth
 - Local: email and password with salted scrypt hashes and expiring HTTP-only sessions.
@@ -38,7 +37,6 @@ Club events
 | list_events | Lists upcoming events and the caller's registrations. | Signed-in members |
 | register_event | Registers the caller when a place remains. | Signed-in members |
 | cancel_registration | Cancels a registration owned by the caller. | Registration owner |
-| draft_event | Drafts event details for review without saving. | Club organizers |
 | create_event | Creates an event for the caller's club. | Club organizers |
 
 ## UI
@@ -73,7 +71,6 @@ Sign in, show available events, and enforce capacity when registering.
 - [AC-7] Event suggestions use validated model IDs or a deterministic fallback.
 - [AC-8] A committed registration remains present after reopening the database.
 - [AC-9] HTTP requests enforce member and organizer permissions.
-- [AC-10] Organizers can review a validated draft before explicitly saving an event.
 
 ## Traceability
 | Criterion | Test |
@@ -81,7 +78,6 @@ Sign in, show available events, and enforce capacity when registering.
 | AC-1 to AC-5 | test/services.test.cjs |
 | AC-6 and AC-7 | test/integrations.test.cjs |
 | AC-8 and AC-9 | test/club.test.cjs |
-| AC-10 | test/event-draft.test.cjs and test/services.test.cjs |
 
 ## Spec vs result
-The first implementation covered password sign-in and registration. The implementation now uses PostgreSQL, explicit verified-email GitHub linking, local model suggestions, organizer drafting and a project MCP server. Render deployment, browser measurements and a real peer review remain unverified.
+The first implementation covered password sign-in and registration. The implementation now uses PostgreSQL, explicit verified-email GitHub linking, event recommendations and a project MCP server. The Render health endpoint and local browser checks passed. The classmate review and responses are recorded in REVIEW.md.

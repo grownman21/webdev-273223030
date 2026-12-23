@@ -58,6 +58,7 @@ async function main() {
     }
     await keyboardActivate('Sign up');
     await page.getByText('You are registered.',{exact:true}).waitFor();
+    assert.match(await page.evaluate(()=>document.activeElement.id),/^event-\d+$/);
     await keyboardActivate('Cancel my registration');
     await page.getByText('Registration cancelled.',{exact:true}).waitFor();
 

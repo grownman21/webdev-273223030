@@ -40,7 +40,7 @@ function startOAuth(auth,token='') {
 }
 function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   clientId:process.env.GITHUB_CLIENT_ID,clientSecret:process.env.GITHUB_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL
-}), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient(), google=createGoogleAuth({clientId:process.env.GOOGLE_CLIENT_ID,clientSecret:process.env.GOOGLE_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL})}={}) {
+}), modelClient=createModelClient(), loginLimiter=createLoginLimiter(), draftClient=createDraftClient(), recommendationProvider='ollama', google=createGoogleAuth({clientId:process.env.GOOGLE_CLIENT_ID,clientSecret:process.env.GOOGLE_CLIENT_SECRET,origin:process.env.APP_ORIGIN||process.env.RENDER_EXTERNAL_URL})}={}) {
   const events = createServices(store);
   return http.createServer(async(req,res)=>{
     const send=(code,type,data,headers={})=>{
@@ -61,7 +61,7 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
         catch {return json(503,{status:'error',db:'down'});}
       }
       const user = token ? await store.user(token) : null;
-      if(get && path==='/api/auth/options') return json(200,{github:auth.enabled,...(google.enabled?{google:true}:{})});
+      if(get && path==='/api/auth/options') return json(200,{github:auth.enabled,...(google.enabled?{google:true}:{}),...(recommendationProvider==='gemini'?{recommendationProvider}:{})});
       const googleStateCookie=value=>'club_google_state='+value+'; Path=/auth/google; HttpOnly; SameSite=Lax; Max-Age='+(value?600:0)+(secureCookies?'; Secure':'');
       if(get && path==='/auth/google/start') {
         if(!google.enabled) throw new AppError(503,'Google sign-in is not configured.');
@@ -179,7 +179,7 @@ async function main() {
     phase='server startup';
     const secure=process.env.NODE_ENV==='production'||process.env.CODESPACES==='true';
     const port=Number(process.env.PORT||3000);
-    createApp(store,{secureCookies:secure,...(process.env.GEMINI_API_KEY?createGeminiClients():{})}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
+    createApp(store,{secureCookies:secure,...(process.env.GEMINI_API_KEY?{...createGeminiClients(),recommendationProvider:'gemini'}:{})}).listen(port,'0.0.0.0',()=>console.log('Club Events listening on port '+port));
   } catch(error) {
     if(store) await store.close().catch(()=>{});
     console.error(startupFailure(phase,error));

@@ -32,15 +32,15 @@
   },
   "homepage": "https://github.com/grownman21/webdev-273223030#readme",
   "dependencies": {
-    "@neon/config": "^1.18.2",
-    "@neon/env": "^2.1.31",
     "pg": "8.23.1"
   },
   "engines": {
     "node": ">=22.13"
   },
   "devDependencies": {
-    "playwright-core": "1.55.1"
+    "playwright-core": "1.55.1",
+    "@neon/config": "^1.18.2",
+    "@neon/env": "^2.1.31"
   },
   "optionalDependencies": {
     "@embedded-postgres/windows-x64": "17.12.0-beta.19"

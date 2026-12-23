@@ -83,6 +83,7 @@ async function render() {
     const result=await api('/auth/github/link','POST',{});location.assign(result.location);
   }));
   nav.append(action('Sign out',async()=>{await api('/logout','POST',{});location.assign('/login');}));
+  heading.tabIndex=-1;
   heading.textContent=path==='/organize'?'Manage club events':path==='/mine'?'My registrations':'Upcoming events';
   const rows=await api('/events');
   const managing=path==='/organize';
@@ -94,22 +95,23 @@ async function render() {
       const titles=result.ids.map(id=>rows.find(row=>row.id===id)?.title).filter(Boolean);
       status(!titles.length?'No available events to suggest.':(result.source==='default'?'Model unavailable or response invalid. Showing available events in date order. ':'Suggestions: ')+titles.join(', '));
     });
+    if(options.recommendationProvider==='gemini') form.append(node('p','Gemini sends your preference and available event titles and IDs to Google. Leave personal information out of your preference.'));
     labelled(form,'What interests you?','preference','text').maxLength=200;
     form.append(submit);view.append(form);
   }
   const shown=rows.filter(row=>managing?row.club_id===me.club_id:path==='/mine'?Boolean(row.registration):true);
   for(const row of shown){
-    const card=node('article',null);
+    const card=node('article',null,{id:'event-'+row.id,tabIndex:-1});
     card.append(node('h2',row.title),node('p',row.club+' · '+row.venue),
       node('p',new Date(row.starts_at).toLocaleString()),node('p',row.free+' of '+row.capacity+' places available'));
     if(row.summary) card.append(node('p',row.summary));
     if(row.tags?.length) card.append(node('p',row.tags.join(' · ')));
     if(managing)card.append(action('Edit',()=>{card.replaceChildren(eventForm(row));card.querySelector('input').focus();}));
     else if(row.registration)card.append(action('Cancel my registration',async()=>{
-      await api('/registrations/'+row.registration,'DELETE',{});await render();status('Registration cancelled.');
+      await api('/registrations/'+row.registration,'DELETE',{});await render();status('Registration cancelled.');(document.getElementById('event-'+row.id)||heading).focus();
     }));
     else if(row.free>0)card.append(action('Sign up',async()=>{
-      await api('/events/'+row.id+'/register','POST',{});await render();status('You are registered.');
+      await api('/events/'+row.id+'/register','POST',{});await render();status('You are registered.');(document.getElementById('event-'+row.id)||heading).focus();
     }));
     else card.append(node('strong','This event is full.'));
     view.append(card);
