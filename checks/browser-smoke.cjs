@@ -13,8 +13,7 @@ async function main() {
     const accounts=await db.store.seed();
     let releaseModel;
     const modelGate=new Promise(resolve=>{releaseModel=resolve;});
-    app=createApp(db.store,{secureCookies:false,modelClient:async()=>{await modelGate;throw Error('offline');},
-      draftClient:async()=>({title:'Site workshop',summary:'Build a site.',tags:['workshop']})});
+    app=createApp(db.store,{secureCookies:false,modelClient:async()=>{await modelGate;throw Error('offline');}});
     await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
     const base='http://127.0.0.1:'+app.address().port;
     browser=await chromium.launch({headless:true,...(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{})});
@@ -91,14 +90,28 @@ async function main() {
     await organizer.getByLabel('Password',{exact:true}).fill(accounts[0].password);
     await Promise.all([organizer.waitForURL('**/events'),organizer.getByRole('button',{name:'Sign in'}).click()]);
     await organizer.getByRole('link',{name:'Organize'}).click();
-    await organizer.getByLabel('Event description').fill('Build a site');
-    await organizer.getByRole('button',{name:'Draft event details'}).click();
     const editor=organizer.locator('form').filter({has:organizer.getByRole('button',{name:'Create event'})});
-    await organizer.getByText('Draft ready. Review the fields before saving.').waitFor();
     await editor.getByLabel('Title',{exact:true}).waitFor();
-    assert.equal(await editor.getByLabel('Title',{exact:true}).inputValue(),'Site workshop');
-    assert.equal(await editor.getByLabel('Summary (optional)').inputValue(),'Build a site.');
-    assert.equal(await editor.getByLabel('Tags (optional, comma separated)').inputValue(),'workshop');
+    assert.equal(await organizer.getByRole('button',{name:'Draft event details'}).count(),0);
+    for(const field of ['Summary (optional)','Tags (optional, comma separated)']){
+      assert.equal(await editor.getByLabel(field).getAttribute('required'),null);
+      assert.equal(await editor.getByLabel(field).inputValue(),'');
+    }
+    await editor.getByLabel('Title',{exact:true}).fill('Event with optional fields blank');
+    await editor.getByLabel('Venue',{exact:true}).fill('Room 101');
+    const localDate=await organizer.evaluate(()=>{
+      const future=new Date(Date.now()+7*86400000);
+      return new Date(future.getTime()-future.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    });
+    await editor.getByLabel('Starts at (local time)').fill(localDate);
+    await editor.getByRole('button',{name:'Create event'}).click();
+    await organizer.getByText('Event created.',{exact:true}).waitFor();
+    const card=organizer.locator('article').filter({hasText:'Event with optional fields blank'});
+    await card.getByRole('button',{name:'Edit'}).click();
+    await card.getByLabel('Title',{exact:true}).fill('Updated event with optional fields blank');
+    await card.getByRole('button',{name:'Save changes'}).click();
+    await organizer.getByText('Changes saved.',{exact:true}).waitFor();
+    await organizer.getByText('Updated event with optional fields blank',{exact:true}).waitFor();
     await organizer.getByRole('button',{name:'Edit'}).first().click();
     const ids=await organizer.locator('input').evaluateAll(inputs=>inputs.map(input=>input.id));
     assert.equal(new Set(ids).size,ids.length);

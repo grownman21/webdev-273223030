@@ -52,7 +52,12 @@ function login(){
 function eventForm(row) {
   const {form,submit}=formWith(row?'Save changes':'Create event',async data=>{
     data.starts_at=new Date(data.starts_at).toISOString();data.capacity=Number(data.capacity);
-    data.tags=(data.tags||'').split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
+    const summary=data.summary.trim();
+    const tags=data.tags.split(',').map(tag=>tag.trim().toLowerCase()).filter(Boolean);
+    if(summary) data.summary=summary;
+    else delete data.summary;
+    if(tags.length) data.tags=tags;
+    else delete data.tags;
     await api(row?'/events/'+row.id:'/events',row?'PUT':'POST',data);await render();
     status(row?'Changes saved.':'Event created.');
   });
@@ -65,17 +70,6 @@ function eventForm(row) {
   labelled(form,'Number of places','capacity','number',row?.capacity||1).min='1';
   const summary=labelled(form,'Summary (optional)','summary','text',row?.summary||'');summary.required=false;summary.maxLength=500;
   const tags=labelled(form,'Tags (optional, comma separated)','tags','text',(row?.tags||[]).join(', '));tags.required=false;
-  form.append(submit);return form;
-}
-function draftForm(editor) {
-  const {form,submit}=formWith('Draft event details',async data=>{
-    const result=await api('/events/draft','POST',data);
-    for(const key of ['title','summary','tags']) editor.elements.namedItem(key).value=key==='tags'?result.tags.join(', '):result[key];
-    status(result.source==='default'?'Model unavailable or response invalid. Review the basic draft before saving.':'Draft ready. Review the fields before saving.');
-    editor.elements.namedItem('title').focus();
-  });
-  form.append(node('h2','Draft from a description'),node('p','Enter a short description. Review the suggested fields before creating the event.'));
-  labelled(form,'Event description','description','text').maxLength=500;
   form.append(submit);return form;
 }
 async function render() {
@@ -93,7 +87,7 @@ async function render() {
   const rows=await api('/events');
   const managing=path==='/organize';
   if(managing && !me.club_id){status('Organizer access required.',true);return;}
-  if(managing){const editor=eventForm(null);view.append(draftForm(editor),editor);}
+  if(managing)view.append(eventForm(null));
   if(path==='/events') {
     const {form,submit}=formWith('Suggest events',async data=>{
       const result=await api('/recommendations','POST',data);
