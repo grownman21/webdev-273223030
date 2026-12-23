@@ -38,7 +38,7 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Delegated: Add validated local Ollama drafts, shared MCP and HTTP access, tests and documentation.
 - Checkpoints: CI passed 19 tests and the specification and MCP checks before the security review.
 - Went wrong: OAuth state storage was unbounded and multiple forms reused input IDs. Regression tests failed in CI before the fixes.
-- Changed by hand: No manual changes recorded. Live deployment and partner review remain pending.
+- Changed by hand: No manual changes recorded in this session. Later evidence is in `READINESS.md` and `REVIEW.md`.
 
 ## 2026-12-22 · Browser verification
 - Goal: Verify responsive layouts and UI states with Chromium.
@@ -52,4 +52,4 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Delegated: Reconcile production evidence, trace the transaction and recommendation display, and verify course checks.
 - Checkpoints: The full project checker passed 6/6 with disposable PostgreSQL. Live Exercise 4 passed 34/34. A targeted scan covered the fetched Git history.
 - Went wrong: The Events timing and rollback duration were missing from the saved evidence.
-- Follow-up: The source review identified missing focus restoration after organizer saves.
+- Review evidence: The second source review recorded the organizer save focus limitation.

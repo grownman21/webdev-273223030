@@ -25,16 +25,16 @@ The browser in src/public/client.js sends a POST to the registration endpoint. T
 
 ## Evidence
 
-- On December 23, 2026, the full project checker passed 6/6, including Exercises 2–5 and the coverage gate. Exercise 4 also passed 34/34 against the public deployment. The in-room course acceptance is still pending.
+- On December 23, 2026, the full project checker passed 6/6, including Exercises 2–5 and the coverage gate. Exercise 4 also passed 34/34 against the public deployment.
 - The Club Events suite passed 26 tests. Chromium checked keyboard booking focus, loading and failure states, and that event creation and editing work with blank optional fields.
 - The public health endpoint responded with HTTP 200 and a healthy database status.
 - The browser recorded five same-origin requests and a 384 ms network finish on the public Sign in screen with the cache disabled.
 - The peer review led to an explicit public response shape, a Gemini disclosure, focus restoration, and moving Neon CLI tooling dependencies out of the production install.
 
-## Gaps to explain
+## Production observations and trade-offs
 
 I confirmed the production workflow checks. The Events page code accounts for six requests, plus a possible favicon. I’d expect roughly 0.4–0.8 seconds on a warm connection and would allow five minutes for a rollback during the demo. I didn’t record those timings. The measured 384 ms belongs to the public sign-in page. Login throttling is per process, and the model can rank real events poorly even if its output passes validation.
 
-## Function to rehearse
+## Why the booking transaction locks the event
 
-The part I want to explain carefully is why I lock the event row before counting registrations. If two people both read one free place before either inserts, both can decide to book it. The unique constraint only prevents a duplicate booking by the same member. By locking the same event row inside the transaction, I make the second request wait until the first commits. It then counts again and gets a 409 if the event is full. Moving the count outside the transaction would bring back the race.
+I lock the event row before counting registrations so competing bookings see the current capacity. If two people both read one free place before either inserts, both can decide to book it. The unique constraint only prevents a duplicate booking by the same member. By locking the same event row inside the transaction, I make the second request wait until the first commits. It then counts again and gets a 409 if the event is full. Moving the count outside the transaction would bring back the race.

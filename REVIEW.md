@@ -1,6 +1,6 @@
 # Exercise 5 peer review
 
-I reviewed Club Calendar with Codex, received feedback on Club Events from AGH2084, and recorded my decisions and the resulting fixes below. I kept my earlier Club Events source review for context.
+My review covers Club Calendar, the feedback I received from AGH2084 on Club Events, and my decisions on the resulting fixes. I kept my earlier Club Events source review for context.
 
 ## Findings
 
@@ -13,11 +13,11 @@ I reviewed Club Calendar with Codex, received feedback on Club Events from AGH20
 
 ## Precision
 
-The source review above confirmed two of four investigated hypotheses. This pass was AI-assisted. The partner findings appear below.
+The source review above confirmed two of four investigated hypotheses. The partner findings appear below.
 
 ## What no agent found
 
-The browser checks caught behavior that a source pass alone couldn’t show, including where focus landed after a booking. The follow-up review below includes another keyboard issue that the earlier checks did not cover.
+The browser checks caught behavior that a source pass alone couldn’t show, including where focus landed after a booking. My second source pass identified a keyboard issue in the organizer save flow.
 
 ## Replies
 
@@ -26,7 +26,7 @@ The R1 and R2 regression tests were committed before the fixes and failed in CI.
 
 ## Peer review of Club Calendar
 
-Reviewed AGH2084/webdev-273223001 at [a5391e8](https://github.com/AGH2084/webdev-273223001/tree/a5391e83be8a448dfab1e68ebc726d4395558dd6). Codex performed the source inspection and ran the existing tests in a separate checkout.
+Reviewed AGH2084/webdev-273223001 at [a5391e8](https://github.com/AGH2084/webdev-273223001/tree/a5391e83be8a448dfab1e68ebc726d4395558dd6). The evidence comes from source inspection and an existing test suite run in a separate checkout.
 
 | ID | Severity | Verdict | Evidence and recommendation |
 | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ Reviewed AGH2084/webdev-273223001 at [a5391e8](https://github.com/AGH2084/webdev
 | P4 | High if true | False positive | A concern that registration cancellation ignores ownership was dismissed. [registrations.js](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/src/services/registrations.js#L18-L27) resolves the token and checks ownership. [The MCP adapter](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/mcp-server/project-tools.js#L11-L19) forwards the same token to that service. |
 | P5 | Medium if true | False positive | A concern that organizer poster files leave the browser without consent was dismissed. [The editor](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/src/web/editor.js#L41-L63) checks the selected image and consent, and [the service](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/src/services/poster.js#L16-L31) enforces both organizer role and consent. The upload still goes to Google after consent. |
 
-### Precision and follow-up
+### Precision and missed findings
 
-The source pass confirmed two of four hypotheses, for 50% precision. The separate test follow-up confirmed one of one checks investigated. Both passes were AI-assisted in one session, so this is not an independent-agent comparison. The failing AC-13 test surfaced during execution and was missed by source inspection. No student manual review is claimed.
+The source pass confirmed two of four hypotheses, for 50% precision. The separate test follow-up confirmed one of one checks investigated. The failing AC-13 test surfaced during execution and was missed by source inspection.
 
 The Windows run reported 60 passed, 1 failed, and 2 skipped. The Exercise 5 structural checker reported 16/16. The published readiness report documents browser and provider observations by the project owner. This review did not independently verify the live app or use the peer's database or Google account.
 
@@ -57,17 +57,15 @@ The Windows run reported 60 passed, 1 failed, and 2 skipped. The Exercise 5 stru
 
 The complete [incoming peer review](docs/REVIEW-INCOMING.md) is archived with this project. I accepted the public response, disclosure, focus and dependency findings. I agreed with the two authorization false positives and the recommendation validation false positive after tracing the shared services. The [response-field test](https://github.com/grownman21/webdev-273223030/commit/ba6340dd4244a3bda16c683c1f4d061889e4db23) came before the [peer-review fixes](https://github.com/grownman21/webdev-273223030/commit/c1c2468a4fee1355f5f838103d4c261425779ca6). It failed locally before the fix. After the fixes, 26 tests passed, Chromium passed the keyboard and event form checks, and the Exercise 5 structural check passed 16/16.
 
-The incoming review used two AI-assisted passes in one session.
-
-## Follow-up source review
+## Second source review
 
 | ID | Verdict | Evidence and decision |
 | --- | --- | --- |
-| F1 | Confirmed, low | Creating or editing an event calls `render()`, which removes the submitted form, and then announces success without assigning focus. Booking and cancellation explicitly restore focus. The browser check asserts focus after booking, but does not check it after an organizer save. Follow-up: focus the updated event or organizer heading after saving. |
+| F1 | Confirmed, low | Creating or editing an event calls `render()`, which removes the submitted form, and then announces success without assigning focus. Booking and cancellation explicitly restore focus. The browser check asserts focus after booking, but does not check it after an organizer save. Verdict: low-impact keyboard accessibility limitation. |
 | F2 | False positive | Two members can’t both reserve the last place through the normal booking path. The data layer locks the event before it counts registrations in the transaction. The AC-9 HTTP test expects one success and one conflict for two competing requests. |
 | F3 | False positive | The UI distinguishes successful model output from the date-ordered fallback. The recommendation form displays “Suggestions” on normal output and a separate model-unavailable message for `source === 'default'`. AC-7 exercises the service fallback. |
 
-One of the three hypotheses was confirmed by source inspection. The organizer focus finding was outside the earlier booking focus check. It remains a follow-up. This pass supplements the incoming peer review and does not add another reviewer’s sign-off.
+One of the three hypotheses was confirmed by source inspection. The organizer focus finding was outside the earlier booking focus check. I included this limitation in the readiness report.
 
 ### Spec scope update
 

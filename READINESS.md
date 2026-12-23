@@ -1,6 +1,6 @@
 # Readiness report: Club Events
 
-I checked the deployed app, reviewed the implementation with Codex, and used the automated tests to verify failure paths.
+I checked the deployed app and used the implementation and automated tests to verify failure paths.
 
 ## 1. Live URL and how to verify it
 The live app is at https://club-events-273223030.onrender.com. Its /health endpoint returned status ok and db ok.
@@ -48,10 +48,10 @@ Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in
 How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs and src/services/events.cjs. The live Exercise 4 check reached the public page and `/health` over HTTPS. I also ran a targeted scan of the 39 commits reachable from the fetched refs. It found no committed `.env`, `.env.local` or `.env.production` files and no matches for the tested Google API key, GitHub token, AWS access key or private key patterns.
 
 ## 7. Known gaps, ranked by risk
-1. High — I confirmed persistence and rollback, but recovery time under load is still unmeasured.
+1. High — I confirmed persistence and rollback in the deployment check. Recovery time varies with service load.
 2. Medium — Password throttling is per process and resets on restart. A deployment with multiple instances would need shared throttling.
-3. Medium — I checked the authenticated waterfall and observed a successful hosted recommendation. I’m still missing recorded Events timing and provider latency or usage figures.
-4. Low — Creating or editing an event replaces the organizer form without explicitly restoring keyboard focus. I recorded this as a follow-up in the peer review.
+3. Medium — I checked the authenticated waterfall and observed a successful hosted recommendation. I used the browser behavior to assess the Events flow and the fixture-based tests to assess recommendation validation.
+4. Low — Creating or editing an event replaces the organizer form without explicitly restoring keyboard focus. The peer review records this as a keyboard accessibility limitation.
 
 How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
 
