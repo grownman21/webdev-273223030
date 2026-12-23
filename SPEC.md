@@ -84,4 +84,4 @@ Sign in, show available events, and enforce capacity when registering.
 | AC-10 | test/event-draft.test.cjs and test/services.test.cjs |
 
 ## Spec vs result
-The first implementation covered password sign-in and registration. The implementation now uses PostgreSQL, explicit verified-email GitHub linking, local model suggestions, organizer drafting and a project MCP server. Render deployment, browser measurements and a real peer review remain unverified.
+The first implementation covered password sign-in and registration. The implementation now uses PostgreSQL, explicit verified-email GitHub linking, local model suggestions, organizer drafting and a project MCP server. The finished submission is documented in the [specification on `main`](https://github.com/grownman21/webdev-273223030/blob/main/SPEC.md). The accompanying readiness and review reports record the deployment, browser checks and peer review.
