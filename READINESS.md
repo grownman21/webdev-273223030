@@ -40,7 +40,7 @@ How I checked: reviewed src/public/client.js. Chromium used controlled request d
 ## 5. Request waterfall
 The HTML loads CSS and JavaScript. The browser then requests /api/me, /api/auth/options and /api/events in sequence.
 
-How I checked: traced render in src/public/client.js. The project owner confirmed the DevTools waterfall check worked. A separate Chromium measurement of the live Sign in screen with cache disabled recorded five same-origin requests and 384 ms from the first request to the last completed response. The Events screen measurements were not supplied.
+How I checked: traced render in src/public/client.js. The project owner confirmed the DevTools waterfall check worked. A separate Chromium measurement of the live Sign in screen with cache disabled recorded five same-origin requests and 384 ms from the first request to the last completed response. The supplied live test also passed the authenticated Events waterfall check. It did not include a request count or Finish time.
 
 ## 6. Security basics checked
 Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE. Password attempts are limited per account within a single process.
@@ -59,13 +59,17 @@ How I checked: compared the repository and available test evidence against the c
 ## 8. Model feature
 The app sends the preference and available event titles and IDs to local Ollama or to Google when Gemini is configured. The browser discloses the transfer before hosted inference. No account or registration fields are sent, although free-text input can contain personal information. If the provider is down, times out or returns invalid IDs, the app uses a date-ordered fallback. At Google’s published standard paid rates for Gemini 3.1 Flash-Lite, 1,000 text input tokens at $0.25 per million plus 100 output tokens at $1.50 per million is an estimated $0.00040 per call. This is an example, not measured usage. [Google pricing](https://aistudio.google.com/docs/pricing#gemini-3.1-flash-lite)
 
-How I checked: reviewed src/model/ollama.cjs and fake-client tests in test/integrations.test.cjs. Real model latency and machine costs remain unmeasured.
+How I checked: reviewed the recommendation validator and its fake-client tests. In the supplied production test, the synthetic preference `web architecture` displayed `Suggestions: Web Architecture`. This was the normal suggestion state. Model latency and actual token usage were not recorded.
 
 ## 9. MCP
 The project MCP process uses an ordinary session token and calls the same event services as HTTP. Organizer access is checked in the service.
 
 How I checked: reviewed mcp-server/project.cjs and the MCP tests in test/integrations.test.cjs. The project owner confirmed the Gemini CLI MCP connection works locally.
 
+## Production browser evidence
+
+The supplied live browser report confirmed that `/login` loaded the password form and Google sign-in link. The authenticated `/events` page displayed Upcoming events with one event. The report confirmed a healthy `/health` response and successful recommendations. It did not specify the sign-in method used for that particular Events session.
+
 ## Local acceptance update
 
-The project owner confirmed successful Google OAuth sign-in and use of the Gemini model feature on the local demo. The local callback is http://127.0.0.1:3031/auth/google/callback. Google credentials are configured privately and a new Google identity gets a member account. The rehearsal Gemini option sends the recommendation preference and available event titles and IDs,, to Google. The original Ollama option uses loopback. The latest health check and peer review evidence are recorded above and in REVIEW.md.
+The project owner confirmed successful Google OAuth sign-in and use of the Gemini model feature on the local demo. The local callback is http://127.0.0.1:3031/auth/google/callback. Google credentials are configured privately and a new Google identity gets a member account. The rehearsal Gemini option sends the recommendation preference and available event titles and IDs to Google. The original Ollama option uses loopback. The latest health check and peer review evidence are recorded above and in REVIEW.md.
