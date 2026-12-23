@@ -17,7 +17,7 @@ The source review above confirmed two of four investigated hypotheses. This pass
 
 ## What no agent found
 
-The browser checks caught behavior that a source pass alone couldn’t show, including where focus landed after a booking. A separate independent pass is still outstanding.
+The browser checks caught behavior that a source pass alone couldn’t show, including where focus landed after a booking. The follow-up review below includes another keyboard issue that the earlier checks did not cover.
 
 ## Replies
 
@@ -57,7 +57,17 @@ The Windows run reported 60 passed, 1 failed, and 2 skipped. The Exercise 5 stru
 
 The complete [incoming peer review](docs/REVIEW-INCOMING.md) is archived with this project. I accepted the public response, disclosure, focus and dependency findings. I agreed with the two authorization false positives and the recommendation validation false positive after tracing the shared services. The [response-field test](https://github.com/grownman21/webdev-273223030/commit/ba6340dd4244a3bda16c683c1f4d061889e4db23) came before the [peer-review fixes](https://github.com/grownman21/webdev-273223030/commit/c1c2468a4fee1355f5f838103d4c261425779ca6). It failed locally before the fix. After the fixes, 26 tests passed, Chromium passed the keyboard and event form checks, and the Exercise 5 structural check passed 16/16.
 
-The incoming review used two AI-assisted passes in one session. In my final AI-assisted source check, I traced registration through the transaction and confirmed that the event row is locked before PostgreSQL counts registrations. I also traced the recommendation UI and confirmed that a date-ordered fallback displays a different message from a successful model suggestion. This records a follow-up check. Independent reviewer sign-off is still open.
+The incoming review used two AI-assisted passes in one session.
+
+## Follow-up source review
+
+| ID | Verdict | Evidence and decision |
+| --- | --- | --- |
+| F1 | Confirmed, low | Creating or editing an event calls `render()`, which removes the submitted form, and then announces success without assigning focus. Booking and cancellation explicitly restore focus. The browser check asserts focus after booking, but does not check it after an organizer save. Follow-up: focus the updated event or organizer heading after saving. |
+| F2 | False positive | Two members can’t both reserve the last place through the normal booking path. The data layer locks the event before it counts registrations in the transaction. The AC-9 HTTP test expects one success and one conflict for two competing requests. |
+| F3 | False positive | The UI distinguishes successful model output from the date-ordered fallback. The recommendation form displays “Suggestions” on normal output and a separate model-unavailable message for `source === 'default'`. AC-7 exercises the service fallback. |
+
+One of the three hypotheses was confirmed by source inspection. The organizer focus finding was outside the earlier booking focus check. It remains a follow-up. This pass supplements the incoming peer review and does not add another reviewer’s sign-off.
 
 ### Spec scope update
 

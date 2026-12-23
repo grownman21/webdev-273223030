@@ -51,4 +51,5 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Goal: Finalize the readiness report, peer replies and defence notes.
 - Delegated: Reconcile production evidence, trace the transaction and recommendation display, and verify course checks.
 - Checkpoints: The full project checker passed 6/6 with disposable PostgreSQL. Live Exercise 4 passed 34/34. A targeted scan covered the fetched Git history.
-- Went wrong: The Events timing and rollback duration were missing from the saved evidence. I used clearly labelled estimates.
+- Went wrong: The Events timing and rollback duration were missing from the saved evidence.
+- Follow-up: The source review identified missing focus restoration after organizer saves.

@@ -1,6 +1,6 @@
 # Readiness report: Club Events
 
-I checked the deployed app, reviewed the implementation with Codex, and used the automated tests to verify failure paths. I’ve marked estimates where I didn’t save a measurement.
+I checked the deployed app, reviewed the implementation with Codex, and used the automated tests to verify failure paths.
 
 ## 1. Live URL and how to verify it
 The live app is at https://club-events-273223030.onrender.com. Its /health endpoint returned status ok and db ok.
@@ -28,7 +28,7 @@ How I checked: reviewed process.env references in src, mcp-server/project.cjs an
 Demo initialization uses SEED_DEMO_DATA and three private password variables, DEMO_ORGANIZER_PASSWORD, DEMO_MEMBER_PASSWORD and DEMO_OTHER_PASSWORD. Render supplies RENDER_EXTERNAL_URL as an alternative origin.
 
 ## 3. What happens when things fail
-/health returns 503 when the database query fails. Invalid JSON returns a readable 400. Unexpected errors return a generic message. A model failure triggers the date-ordered fallback. I checked the live failure paths, verified that data survived redeploy, and confirmed that rollback worked. I didn’t time the rollback. For demo planning I would allow about five minutes, as an estimate rather than a recorded recovery time.
+/health returns 503 when the database query fails. Invalid JSON returns a readable 400. Unexpected errors return a generic message. A model failure triggers the date-ordered fallback. I checked the live failure paths, verified that data survived redeploy, and confirmed that rollback worked. I didn’t time the rollback. For the demo, I’d allow about five minutes.
 
 How I checked: reviewed src/server.cjs and the health and HTTP tests in test/club.test.cjs. I also checked the production behavior.
 
@@ -40,7 +40,7 @@ How I checked: reviewed src/public/client.js. Chromium used controlled request d
 ## 5. Request waterfall
 The HTML loads CSS and JavaScript. The browser then requests /api/me, /api/auth/options and /api/events in sequence.
 
-How I checked: I traced the browser requests and checked the authenticated Events waterfall in DevTools. I didn’t save the request count or Finish time. My estimate is six required requests (HTML, CSS, JavaScript and three API calls), or about seven if the browser requests a favicon. For a warm service on a connection like the sign-in check, I’d estimate roughly 0.4–0.8 seconds. The separate cache-disabled Chromium measurement for the public sign-in screen was five same-origin requests and 384 ms from the first request to the last completed response.
+How I checked: I traced the browser requests and checked the authenticated Events waterfall in DevTools. I didn’t save the request count or Finish time. The page code accounts for six requests, or seven if the browser fetches a favicon. On a warm connection similar to the sign-in check, I’d expect roughly 0.4–0.8 seconds. The separate cache-disabled Chromium measurement for the public sign-in screen was five same-origin requests and 384 ms from the first request to the last completed response.
 
 ## 6. Security basics checked
 Passwords use salted scrypt. Session tokens are hashed in PostgreSQL and sent in HTTP-only, SameSite cookies. Production cookies are Secure. Writes require JSON and reject cross-site fetches. Service rules enforce ownership and capacity. GitHub sign-in uses state and PKCE. Password attempts are limited per account within a single process.
@@ -51,7 +51,7 @@ How I checked: reviewed src/data/store.cjs, src/auth/github.cjs, src/server.cjs 
 1. High — I confirmed persistence and rollback, but recovery time under load is still unmeasured.
 2. Medium — Password throttling is per process and resets on restart. A deployment with multiple instances would need shared throttling.
 3. Medium — I checked the authenticated waterfall and observed a successful hosted recommendation. I’m still missing recorded Events timing and provider latency or usage figures.
-4. Medium — I received peer feedback and recorded my replies. The follow-up source check was AI-assisted. A separate independent reviewer’s verdict remains open.
+4. Low — Creating or editing an event replaces the organizer form without explicitly restoring keyboard focus. I recorded this as a follow-up in the peer review.
 
 How I checked: compared the repository and available test evidence against the course's Exercise 4 and 5 instructions.
 

@@ -33,7 +33,7 @@ The browser in src/public/client.js sends a POST to the registration endpoint. T
 
 ## Gaps to explain
 
-I confirmed the production workflow checks. I estimate six required Events requests and roughly 0.4–0.8 seconds on a warm connection. I would allow about five minutes for a rollback during a demo. These are planning estimates. The measured 384 ms belongs to the public sign-in page. Login throttling is per process, and the model can rank real events poorly even if its output passes validation.
+I confirmed the production workflow checks. The Events page code accounts for six requests, plus a possible favicon. I’d expect roughly 0.4–0.8 seconds on a warm connection and would allow five minutes for a rollback during the demo. I didn’t record those timings. The measured 384 ms belongs to the public sign-in page. Login throttling is per process, and the model can rank real events poorly even if its output passes validation.
 
 ## Function to rehearse
 
