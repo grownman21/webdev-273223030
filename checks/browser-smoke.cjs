@@ -108,8 +108,9 @@ async function main() {
     await organizer.getByText('Event created.',{exact:true}).waitFor();
     const card=organizer.locator('article').filter({hasText:'Event with optional fields blank'});
     await card.getByRole('button',{name:'Edit'}).click();
-    await card.getByLabel('Title',{exact:true}).fill('Updated event with optional fields blank');
-    await card.getByRole('button',{name:'Save changes'}).click();
+    const editing=organizer.locator('form').filter({has:organizer.getByRole('button',{name:'Save changes'})});
+    await editing.getByLabel('Title',{exact:true}).fill('Updated event with optional fields blank');
+    await editing.getByRole('button',{name:'Save changes'}).click();
     await organizer.getByText('Changes saved.',{exact:true}).waitFor();
     await organizer.getByText('Updated event with optional fields blank',{exact:true}).waitFor();
     await organizer.getByRole('button',{name:'Edit'}).first().click();
