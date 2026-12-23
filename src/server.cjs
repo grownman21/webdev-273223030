@@ -151,6 +151,13 @@ function createApp(store, {secureCookies=true, auth=createGitHubAuth({
   });
 }
 async function main() {
+  try {
+    if(require('./config/render-secrets.cjs').loadRenderSecrets()) console.log('Using Render .env secret file.');
+  } catch {
+    console.error('Cannot load Render .env secret file. Make sure it is readable and contains DATABASE_URL.');
+    process.exitCode=1;
+    return;
+  }
   if(!process.env.DATABASE_URL) {console.error('Missing DATABASE_URL. See .env.example.');process.exitCode=1;return;}
   let store,phase='demo configuration';
   try {

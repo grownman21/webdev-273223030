@@ -16,7 +16,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ~~~
 
-Use the direct Neon URI in DATABASE_URL. Optional demo seeding requires SEED_DEMO_DATA=true and three distinct private demo passwords as shown in .env.example. Keep TEST_DATABASE_URL, DEMO_DATABASE_URL and CLUB_SESSION_TOKEN on your laptop. Render supplies PORT and RENDER_EXTERNAL_URL. APP_ORIGIN is optional for a custom public origin. Leave the service's ordinary environment variables empty if the same keys are managed in the secret file. Existing process variables take precedence.
+Use the direct Neon URI in DATABASE_URL. Optional demo seeding requires SEED_DEMO_DATA=true and three distinct private demo passwords as shown in .env.example. Keep TEST_DATABASE_URL, DEMO_DATABASE_URL and CLUB_SESSION_TOKEN on your laptop. Render supplies PORT and RENDER_EXTERNAL_URL. APP_ORIGIN is optional for a custom public origin. The secret file is authoritative for database, OAuth, Gemini and demo settings. Render still supplies the runtime port.
 
 4. In the Google OAuth client, add the Render HTTPS origin plus /auth/google/callback as an authorized redirect URI. Keep the local callback for rehearsal.
 5. Save and deploy. Open the public /health endpoint and confirm HTTP 200 with status ok and db ok. Verify login and recommendations in the browser.
