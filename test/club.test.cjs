@@ -50,7 +50,9 @@ test('AC-9 member workflow and organizer authorization across HTTP',async t=>{
   assert.deepEqual(await health.json(),{status:'ok',db:'ok'});
   const malformed=await fetch(base+'/api/events',{method:'POST',headers:{'content-type':'application/json'},body:'{not json'});
   assert.equal(malformed.status,400);
+  await store.query("ALTER TABLE events ADD COLUMN internal_test_marker TEXT DEFAULT 'synthetic'");
   const events=await (await call('/api/events','GET',a)).json();
+  assert.deepEqual(Object.keys(events[0]).sort(),['id','club_id','title','venue','starts_at','capacity','summary','tags','club','free','registration'].sort());
   assert.equal(events.length,3); assert.equal(events[0].free,1);
   const endpoint='/api/events/'+events[0].id+'/register';
   const attempts=await Promise.all([a,b].map(cookie=>call(endpoint,'POST',cookie,{})));
@@ -75,3 +77,4 @@ test('AC-9 member workflow and organizer authorization across HTTP',async t=>{
   await call('/api/logout','POST',a,{});
   assert.equal((await call('/api/me','GET',a)).status,401);
 });
+
