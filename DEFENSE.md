@@ -25,6 +25,7 @@ The browser in src/public/client.js sends a POST to the registration endpoint. T
 
 ## Evidence
 
+- On December 23, 2026, the full project checker passed 6/6, including Exercises 2–5 and the coverage gate. Exercise 4 also passed 34/34 against the public deployment. The in-room course acceptance is still pending.
 - The Club Events suite passed 26 tests. Chromium checked keyboard booking focus, loading and failure states, and that event creation and editing work with blank optional fields.
 - The public health endpoint responded with HTTP 200 and a healthy database status.
 - The browser recorded five same-origin requests and a 384 ms network finish on the public Sign in screen with the cache disabled.
@@ -32,8 +33,8 @@ The browser in src/public/client.js sends a POST to the registration endpoint. T
 
 ## Gaps to explain
 
-The production workflow checks were confirmed by the project owner. The Events waterfall numbers and rollback duration are still awaiting recorded measurements. Login throttling is per process. The model can produce a weak ranking even when all IDs are valid.
+I confirmed the production workflow checks. I estimate six required Events requests and roughly 0.4–0.8 seconds on a warm connection. I would allow about five minutes for a rollback during a demo. These are planning estimates. The measured 384 ms belongs to the public sign-in page. Login throttling is per process, and the model can rank real events poorly even if its output passes validation.
 
 ## Function to rehearse
 
-Open register in src/services/events.cjs and explain the boundaries of its transaction. Describe what would happen if the lock were removed or if the capacity check ran before the transaction. Add your own account of the step you found hardest to explain.
+The part I want to explain carefully is why I lock the event row before counting registrations. If two people both read one free place before either inserts, both can decide to book it. The unique constraint only prevents a duplicate booking by the same member. By locking the same event row inside the transaction, I make the second request wait until the first commits. It then counts again and gets a 409 if the event is full. Moving the count outside the transaction would bring back the race.

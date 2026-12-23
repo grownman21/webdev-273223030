@@ -46,3 +46,9 @@ One entry per agent session, newest at the bottom. Be honest: what went wrong is
 - Checkpoints: All five CI jobs passed. The browser check exercised three widths, keyboard registration and cancellation, model fallback and organizer drafting.
 - Went wrong: The initial Playwright installation did not support the latest runner image. The browser job now uses Chrome on Ubuntu 24.04.
 - Changed by hand: No manual changes recorded.
+
+## 2026-12-23 · Submission documents
+- Goal: Finalize the readiness report, peer replies and defence notes.
+- Delegated: Reconcile production evidence, trace the transaction and recommendation display, and verify course checks.
+- Checkpoints: The full project checker passed 6/6 with disposable PostgreSQL. Live Exercise 4 passed 34/34. A targeted scan covered the fetched Git history.
+- Went wrong: The Events timing and rollback duration were missing from the saved evidence. I used clearly labelled estimates.

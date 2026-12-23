@@ -5,3 +5,4 @@ One row per agent session. In Gemini CLI, type `/stats` before you quit and copy
 | Date | Tool | Input tokens | Output tokens | Credits (if no tokens) | List-price cost |
 |---|---|---|---|---|---|
 | 2026-12-22 | Codex | unavailable | unavailable | unavailable | |
+| 2026-12-23 | Codex | unavailable | unavailable | unavailable | |
